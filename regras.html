@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="quermesse">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regras e transparência · Parque Sorte Certa</title>
+<meta name="description" content="Como cada jogo funciona, o retorno de cada barraca e o jogo responsável.">
+<meta property="og:title" content="Parque Sorte Certa">
+<meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3FB8E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorte Certa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<link rel="preload" href="fonte-bitter-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="parque.css">
+</head>
+<body>
+<main id="app" class="estreito"><noscript>Este parque precisa de JavaScript ligado no navegador para funcionar.</noscript></main>
+<script src="ajustes.js"></script>
+<script src="parque.js"></script>
+<script>
+(function () {
+'use strict';
+const P = window.Parque, { h, MAT, UI, fmt, ic, JOGOS, ORDEM_JOGOS } = P;
+if (!P.iniciar({ pagina: 'regras' })) return;
+const A = P.A, app = document.getElementById('app');
+
+/* retorno de cada barraca, lido das mesmas tabelas que pagam as rodadas */
+function variantes(id) {
+  const r = P.rtpDe(id);
+  switch (id) {
+    case 'plinko': return ['verde', 'amarelo', 'vermelho'].map(c => MAT.plinkoRtp(MAT.plinkoTabela(c, r)));
+    case 'roleta': { const o = MAT.roletaRtp(MAT.roletaPag(r)); return [o.cor, o.verde]; }
+    case 'hotline': return ['vermelho', 'preto', 'fogo'].map(c => MAT.hotlineP[c] * MAT.hotlinePag(c, r));
+    case 'bingo': return Array.from({ length: 10 }, (_, i) => MAT.kenoRtp(i + 1, MAT.kenoTabela(i + 1, r)));
+    case 'raspadinha': return [MAT.raspaRtp(MAT.raspaTabela(r))];
+    default: return [r];
+  }
+}
+const n2 = x => { const v = Math.round(x * 100) / 100; return fmt.num(v, Number.isInteger(v) ? 0 : 2); };
+const linhasRetorno = ORDEM_JOGOS.map(id => { const v = variantes(id), media = MAT.rtpEfetivo(id, P.rtpDe(id)); return { id, media, folga: Math.max(...v) - Math.min(...v) }; });
+const folgaMax = Math.max(...linhasRetorno.map(l => l.folga)) * 100;
+
+const lista = itens => h('ul', { class: 'regras-lista' }, itens.map(t => h('li', null, t)));
+const bloco = (titulo, ...filhos) => h('section', { class: 'secao' }, h('h2', null, titulo), h('div', { class: 'bilhete regras-bloco' }, ...filhos));
+const link = (href, txt, ext) => h('a', Object.assign({ href }, ext ? { target: '_blank', rel: 'noopener' } : {}), txt);
+const wa = UI.whatsappSuporte();
+const presMax = Math.max(...A.presenteDiario.map(p => p.moedas));
+
+app.append(
+  h('header', { class: 'regras-topo' }, h('h1', null, 'Regras e transparência'), h('p', null, 'Tudo o que o parque faz, sem letra miúda. Se algo aqui não bater com o que você vê nos jogos, é um defeito: conte pelo suporte.')),
+
+  bloco('O básico', lista([
+    'As moedas são de brincadeira. Não se compram, não se trocam por dinheiro ou prêmios, não saem do parque e não valem nada fora dele.',
+    'O parque é só para maiores de 18 anos.',
+    'Não existe depósito, saque, PIX nem conta. Nada aqui recebe ou paga dinheiro.',
+    `Você começa com ${fmt.num(A.moedasIniciais)} moedas e ganha mais jogando, com o presente do dia, a roda, as missões e a recarga grátis.`,
+    'O WhatsApp serve só para suporte e dúvidas.'
+  ])),
+
+  h('section', { class: 'secao' }, h('h2', null, 'Quanto cada barraca devolve'),
+    h('div', { class: 'bilhete regras-bloco' },
+      h('p', null, 'De cada 100 moedas apostadas, este é o número médio que volta para os jogadores ao longo de muitas e muitas rodadas. Em uma rodada só, tudo pode acontecer: você pode ganhar bastante ou perder a aposta.'),
+      h('table', { class: 'tab-retorno' }, h('caption', { class: 'so-leitor' }, 'Retorno médio de cada barraca'), h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Barraca'), h('th', { scope: 'col' }, 'Voltam de cada 100'))),
+        h('tbody', null, linhasRetorno.map(l => h('tr', null, h('th', { scope: 'row' }, h('span', { 'aria-hidden': 'true' }, JOGOS[l.id].emoji + ' '), link(l.id + '.html', JOGOS[l.id].nome)), h('td', null, h('b', null, n2(l.media * 100)), h('small', null, ' moedas')))))),
+      h('p', { class: 'dica' }, `Esta tabela é montada pelo mesmo código que calcula os prêmios. Se quem cuida do parque mudar o retorno de uma barraca, o novo valor aparece aqui, no selo do jogo e na conta dos prêmios ao mesmo tempo, e vale igual para todos os jogadores. Em Plinko, Roleta, Hotline e Bingo há opções diferentes (risco, cor, quantidade de números); todas ficam a no máximo ${fmt.num(Math.max(folgaMax, 0.01), 2)} ponto percentual uma da outra.`))),
+
+  bloco('Como o sorteio funciona', lista([
+    'Cada resultado é sorteado no seu aparelho, na hora da jogada, com o gerador aleatório seguro do navegador (o mesmo usado em criptografia).',
+    'O sorteio não olha o seu saldo, quanto o parque tem em caixa, o horário nem quem você é. Não existe conta com sorte especial, modo de influenciador nem ajuste de resultado no meio da rodada.',
+    'A animação só mostra o que já foi sorteado. Se você fechar a página no meio, a rodada continua de onde parou ou, nos jogos de resultado imediato, é paga do jeito que saiu assim que você abrir o parque de novo.',
+    'Os números que aparecem nas telas vêm do seu próprio histórico. O parque não inventa ganhadores nem mostra jogadas de outras pessoas.',
+    'O código do parque (parque.js e ajustes.js) está no próprio site, e qualquer pessoa pode ler.'
+  ])),
+
+  bloco('Moedas, bilhetes e recompensas', lista([
+    `Cada aposta vai de ${fmt.num(A.apostaMin)} a ${fmt.num(A.apostaMax)} moedas.`,
+    `Recarga grátis: se você ficar com menos de ${fmt.num(A.recarga.abaixoDe)} moedas, pode pegar ${fmt.num(A.recarga.valor)} moedas, uma vez a cada ${fmt.num(A.recarga.minutos)} minutos.`,
+    `Presente do dia: de ${fmt.num(A.presenteDiario[0].moedas)} a ${fmt.num(presMax)} moedas ao longo de 7 dias seguidos. Se pular um dia, a sequência recomeça.`,
+    'Cada rodada rende XP. O XP sobe o seu nível e o Passe do Parque, que é grátis para todos. Os níveis também dão moedas, e os de número múltiplo de 5 dão um bilhete.',
+    'Bilhetes vêm de missões, níveis, presentes e de cada 25 rodadas jogadas. Cada bilhete abre uma caixa-surpresa com um item para a prateleira.',
+    'Uma rodada de Mines, Goal ou Hilo que ficar aberta por mais de 24 horas é encerrada, e a aposta é perdida.',
+    'Nada disso pode ser comprado, vendido ou trocado.'
+  ])),
+
+  h('section', { class: 'secao' }, h('h2', null, 'Jogo responsável'),
+    h('div', { class: 'bilhete regras-bloco aviso-resp' },
+      h('p', null, 'Mesmo com moedas de brincadeira, jogos de sorte prendem a atenção. Cuide do seu tempo:'),
+      lista([
+        h('span', null, 'Ligue o ', link('perfil.html', 'lembrete de pausa'), ' e pare quando ele avisar.'),
+        'Se sentir que está jogando mais do que queria, pare e volte outro dia.',
+        'Apostas com dinheiro de verdade são só para maiores de 18 anos e só em empresas autorizadas pelo Ministério da Fazenda (Lei 14.790/2023). Desconfie de site que garante ganho, pede PIX para liberar prêmio ou mostra ganhadores demais.',
+        'Se apostar dinheiro está pesando na sua vida ou na da sua família, converse com alguém de confiança e procure o CAPS ou a UBS da sua cidade, que atendem pelo SUS.',
+        h('span', null, 'Se estiver sofrendo muito, o CVV atende de graça, 24 horas, pelo telefone ', h('b', null, '188'), '.')
+      ]))),
+
+  h('section', { class: 'secao' }, h('h2', null, 'Privacidade e termos'),
+    h('details', { class: 'sanfona' }, h('summary', null, 'Privacidade'), lista([
+      'O parque não pede nome, e-mail, telefone nem senha.',
+      'Seu progresso (moedas, nível, conquistas, apelido) fica guardado no seu aparelho, no armazenamento do navegador. Ele não é enviado a nenhum servidor do parque.',
+      'Não há anúncios, cookies de rastreamento nem ferramentas de análise. As fontes de letra são do próprio site. O endereço fica no GitHub Pages, que pode registrar visitas como qualquer site.',
+      'O botão do WhatsApp só abre o aplicativo quando você toca nele. Nada é enviado antes disso.',
+      'Para apagar tudo: Perfil, Apagar todo o progresso. Ou limpe os dados do navegador.'
+    ])),
+    h('details', { class: 'sanfona' }, h('summary', null, 'Termos de uso'), lista([
+      'O parque é entretenimento gratuito, sem prêmios em dinheiro.',
+      'Moedas, bilhetes, itens e níveis não têm valor em dinheiro e não podem ser vendidos, comprados, trocados ou passados para outra pessoa. Quem oferecer isso está tentando dar um golpe.',
+      'Quem cuida do parque pode ajustar jogos, retornos e recompensas, ou começar uma nova temporada do Passe, a qualquer momento. Isso nunca envolve dinheiro.',
+      'Seu progresso fica no seu aparelho. Se você apagar os dados do navegador, perde o progresso, a menos que tenha feito o backup no Perfil.',
+      'Você declara ter 18 anos ou mais para entrar. Quem não tiver deve sair.'
+    ]))),
+
+  wa ? bloco('Fale com a gente', h('p', null, 'Dúvidas, problemas ou sugestões? Chame no WhatsApp. É só atendimento: ninguém lá vende moedas nem pede senha ou depósito.'), h('a', { class: 'btn btn--verde btn--cheio', href: wa, target: '_blank', rel: 'noopener' }, 'Falar no WhatsApp')) : null,
+
+  h('p', { class: 'regras-versao' }, `Parque Sorte Certa, versão ${P.versao}. ${A.temporada.nome}.`)
+);
+
+})();
+</script>
+</body>
+</html>

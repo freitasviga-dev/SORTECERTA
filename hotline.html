@@ -1,554 +1,109 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR" data-tema="quermesse">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, s-maxage=0, post-check=0, pre-check=0">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <meta http-equiv="Clear-Site-Data" content="cache">
-    
-    <script>
-        (function() {
-            if ('caches' in window) { caches.keys().then(function(names) { for (let name of names) caches.delete(name); }); }
-            if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(registrations) { for (let registration of registrations) registration.unregister(); }); }
-            window.addEventListener('pageshow', function(event) { if (event.persisted) { window.location.reload(true); } });
-        })();
-    </script>
-    
-    <title>Hotline VIP | SorteCerta Pro</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <style>
-        :root {
-            /* TEMA PREMIUM DARK INDIGO VIP 👑 */
-            --bg-top: #2a0a3a; 
-            --bg-bottom: #0a0210;
-            --panel-bg: #14051c;
-            --btn-green: #00e676; --btn-green-dark: #00b359;
-            --btn-yellow: #f1c40f; --btn-yellow-dark: #b8860b;
-            --btn-red: #e74c3c; --btn-red-dark: #c0392b;
-            --text-light: #ffffff;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; user-select: none; touch-action: manipulation; }
-        html { height: -webkit-fill-available; overscroll-behavior: none; }
-        
-        body { 
-            background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 100%);
-            color: var(--text-light); min-height: 100vh; min-height: 100dvh;
-            display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none;
-        }
-
-        .btn-3d { transition: transform 0.1s ease, box-shadow 0.1s ease, border-bottom 0.1s ease; cursor: pointer; }
-        .btn-3d:active { transform: translateY(4px) !important; box-shadow: none !important; border-bottom-width: 0px !important; margin-top: 4px; }
-
-        /* TELA INICIAL COM O RAIO DOURADO */
-        #startScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #05020a; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.3s ease; }
-        #startScreen h2 { color: var(--btn-yellow); text-transform: uppercase; font-weight: 900; letter-spacing: 1px; margin-bottom: 20px; font-size: 26px; text-shadow: 0 0 15px rgba(241,196,15,0.5); display: flex; align-items: center; gap: 10px; }
-        .btn-start { background: linear-gradient(180deg, var(--btn-green), var(--btn-green-dark)); color: #000; padding: 15px 40px; border-radius: 30px; font-weight: 900; text-transform: uppercase; box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), 0 8px 20px rgba(0, 230, 118, 0.4); font-size: 16px; }
-
-        /* HEADER VIP */
-        .header-bar { padding: 10px 15px; background: rgba(0,0,0,0.4); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; padding-top: calc(10px + env(safe-area-inset-top)); z-index: 100; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
-        .btn-back { color: #fff; font-size: 20px; padding: 5px; opacity: 0.8; }
-        .logo-text { font-size: 16px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.6); display: flex; align-items: center; gap: 6px; }
-        .logo-text i { color: var(--btn-yellow); }
-        .btn-top { color: #fff; font-size: 18px; padding: 5px; opacity: 0.8; }
-
-        /* GAME AREA */
-        .game-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; width: 100%; max-width: 450px; margin: 0 auto; position: relative; }
-
-        /* PAINEL DE HISTÓRICO ORIGINAL RESTAURADO */
-        .history-bar { width: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: rgba(0,0,0,0.25); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); align-items: center; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); margin-bottom: 15px; }
-        .history-bar::-webkit-scrollbar { display: none; }
-        .history-label { font-size: 10px; color: rgba(255,255,255,0.6); font-weight: bold; text-transform: uppercase; margin-right: 5px; flex-shrink: 0; }
-        .history-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); box-shadow: 0 2px 5px rgba(0,0,0,0.5); flex-shrink: 0; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .history-dot.red { background: linear-gradient(135deg, var(--btn-red), var(--btn-red-dark)); }
-        .history-dot.black { background: linear-gradient(135deg, #444, #111); border-color: #777; }
-        .history-dot.fire { background: linear-gradient(135deg, var(--btn-yellow), var(--btn-yellow-dark)); border-color: #fff; }
-
-        @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
-
-        .board-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); }
-        .board-badge { background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.1); border-bottom: 3px solid #000; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        
-        .next-multiplier { 
-            background: linear-gradient(135deg, #e74c3c, #961d12); color: #fff; 
-            padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 900; 
-            box-shadow: inset 0 2px 2px rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.3); 
-            display: flex; align-items: center; gap: 5px; transition: 0.3s;
-        }
-
-        /* ROLETA (HOTLINE) ESTILO 3D */
-        .reel-container { width: 100%; height: 140px; background: rgba(0,0,0,0.3); border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; display: flex; align-items: center; box-shadow: inset 0 10px 40px rgba(0,0,0,0.8), 0 15px 30px rgba(0,0,0,0.5); }
-        .pointer-top, .pointer-bottom { position: absolute; left: 50%; transform: translateX(-50%); width: 6px; height: 20px; background: #f1c40f; z-index: 10; border-radius: 4px; box-shadow: 0 0 15px rgba(241, 196, 15, 1); border: 1px solid #fff; }
-        .pointer-top { top: -2px; } .pointer-bottom { bottom: -2px; }
-
-        .reel { display: flex; gap: 8px; /* padding removido do CSS para podermos controlar via JS dinamicamente */ transition: transform 3.5s cubic-bezier(0.1, 0.9, 0.2, 1); }
-
-        .slot { width: 90px; height: 90px; border-radius: 12px; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 2px rgba(255,255,255,0.2), inset 0 -4px 0 rgba(0,0,0,0.4), 0 5px 10px rgba(0,0,0,0.6); border-bottom: 5px solid rgba(0,0,0,0.5); }
-        .slot .inner-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.4); box-shadow: inset 0 4px 10px rgba(0,0,0,0.6); }
-
-        .slot.red { background: linear-gradient(180deg, #e74c3c, #961d12); border-bottom-color: #5c1818; }
-        .slot.black { background: linear-gradient(180deg, #2c3e50, #111); border-bottom-color: #000; }
-        .slot.fire { background: linear-gradient(180deg, #f1c40f, #d68910); border-bottom-color: #7a5805; box-shadow: inset 0 2px 2px rgba(255,255,255,0.6), inset 0 -4px 0 rgba(0,0,0,0.4), 0 0 20px rgba(241,196,15,0.5); }
-        .slot.fire::after { content: '32X'; font-size: 28px; font-weight: 900; color: #000; position: absolute; text-shadow: 0 2px 2px rgba(255,255,255,0.5); }
-
-        /* CONTROLES ESTILO VIP */
-        .controls-wrapper { width: 100%; background: var(--panel-bg); border-top: 2px solid #230833; padding: 15px; display: flex; flex-direction: column; gap: 12px; padding-bottom: calc(15px + env(safe-area-inset-bottom)); position: relative; box-shadow: 0 -10px 30px rgba(0,0,0,0.5); }
-
-        .action-row { display: flex; gap: 8px; }
-        .btn-choice { flex: 1; padding: 14px; border-radius: 12px; font-size: 12px; font-weight: 900; text-transform: uppercase; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; box-shadow: inset 0 2px 2px rgba(255,255,255,0.15), 0 5px 0 rgba(0,0,0,0.4); border-bottom: 4px solid rgba(0,0,0,0.5); opacity: 0.5; transition: 0.2s; position: relative; border-top: 2px solid transparent; }
-        .btn-choice span { font-size: 10px; opacity: 0.9; font-weight: bold; background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 10px; }
-        
-        .btn-choice.red { background: linear-gradient(180deg, #e74c3c, #961d12); color: #fff; }
-        .btn-choice.black { background: linear-gradient(180deg, #444, #111); color: #fff; }
-        .btn-choice.fire { background: linear-gradient(180deg, #f1c40f, #d4ac0d); color: #000; }
-        .btn-choice.active { opacity: 1; border-top-color: #fff; transform: scale(1.03); box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.4), 0 0 20px rgba(241, 196, 15, 0.3); }
-
-        .bet-input-row { display: flex; background: rgba(0,0,0,0.5); border-radius: 50px; padding: 5px; border: 1px solid rgba(255,255,255,0.05); align-items: center; justify-content: space-between; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); }
-        .bet-label { font-size: 11px; color: #888; font-weight: 800; padding-left: 15px; text-transform: uppercase; pointer-events: none; letter-spacing: 1px; }
-        .bet-display { font-size: 16px; font-weight: 900; color: #fff; text-align: center; flex: 1; cursor: pointer; padding: 5px 0; border-radius: 10px; transition: 0.2s; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .bet-display:active { background: rgba(255,255,255,0.1); }
-        .bet-adjust { background: linear-gradient(180deg, #3d1455, #1d072b); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 4px 0 #0d0214; cursor: pointer; border-bottom: none; transition: 0.1s; }
-        .bet-adjust:active { transform: translateY(4px); box-shadow: none; }
-
-        .bet-button { width: 100%; background: linear-gradient(180deg, #00e676, #00b359); border: none; border-radius: 12px; padding: 18px; color: #000; font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), 0 6px 0 #006633, 0 10px 20px rgba(0, 230, 118, 0.4); border-bottom: none; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.1s; }
-        .bet-button.disabled { background: linear-gradient(180deg, #444, #222) !important; box-shadow: 0 5px 0 #111 !important; color: #888 !important; pointer-events: none; }
-
-        .footer-info { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding: 0 5px; }
-        .game-name { font-size: 11px; color: #888; font-weight: 800; text-transform: uppercase; }
-        .balance-info { font-size: 14px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); }
-        .balance-info i { color: var(--btn-yellow); font-size: 12px; }
-
-        .win-toast { position: fixed; top: 100px; left: 50%; transform: translate(-50%, -20px) scale(0.9); background: linear-gradient(135deg, #00e676, #00b359); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 900; font-size: 18px; box-shadow: 0 15px 40px rgba(0, 230, 118, 0.5), inset 0 2px 5px rgba(255,255,255,0.5); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; display: flex; flex-direction: column; align-items: center; text-transform: uppercase; border: 2px solid #fff; }
-        .win-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-        .win-toast span { font-size: 10px; font-weight: 800; color: rgba(0,0,0,0.6); margin-bottom: 2px; }
-
-        .system-toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: #d32f2f; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 12px; font-weight: bold; pointer-events: none; opacity: 0; transition: 0.3s; z-index: 1000; border: 1px solid #ff5252; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-        .system-toast.show { opacity: 1; top: 100px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hotline · Parque Sorte Certa</title>
+<meta name="description" content="Aposte na cor da rodada e torça pelo fogo.">
+<meta property="og:title" content="Parque Sorte Certa">
+<meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3FB8E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorte Certa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<link rel="preload" href="fonte-bitter-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="parque.css">
 </head>
 <body>
+<main id="app"><noscript>Este parque precisa de JavaScript ligado no navegador para funcionar.</noscript></main>
+<script src="ajustes.js"></script>
+<script src="parque.js"></script>
+<script>
+(function () {
+'use strict';
+const P = window.Parque, { h, MAT, SORT, Eco, UI, Som, fmt, ic, pagar, rtpDe, esperar, $$ } = P;
+if (!P.iniciar({ jogo: 'hotline' })) return;
+const app = document.getElementById('app'), RTP = rtpDe('hotline');
+const COR = ['vermelho', 'preto', 'fogo'], NOME = { vermelho: 'Vermelho', preto: 'Preto', fogo: 'Fogo' };
+const PROB = MAT.hotlineP, PAG = { vermelho: MAT.hotlinePag('vermelho', RTP), preto: MAT.hotlinePag('preto', RTP), fogo: MAT.hotlinePag('fogo', RTP) };
+const LARG = 72, VAO = 6, PASSO = LARG + VAO;
+let escolha = 'vermelho', girando = false, tiles = [], x = 0, ultimos = [];
 
-    <div id="startScreen">
-        <h2><i class="fa-solid fa-bolt"></i> HOTLINE VIP</h2>
-        <div class="btn-start btn-3d">Jogar Agora</div>
-    </div>
+const fita = h('div', { class: 'hot-fita' });
+const janela = h('div', { class: 'hot-janela', 'aria-hidden': 'true' }, fita, h('i', { class: 'hot-marca' }));
+const resultadoEl = h('div', { class: 'roleta-saiu', 'aria-live': 'polite' }, 'Escolha uma cor e gire.');
+const historico = h('div', { class: 'historico-bolas h-res', role: 'list', 'aria-label': 'Últimos resultados' });
+const status = h('p', { class: 'status', 'aria-live': 'polite' });
 
-    <div class="header-bar">
-        <div class="btn-back btn-3d" id="btnBack"><i class="fa-solid fa-chevron-left"></i></div>
-        <div class="logo-text"><i class="fa-solid fa-bolt"></i> HOTLINE VIP</div>
-        <div class="top-actions">
-            <div class="btn-top btn-3d" id="btnAudio"><i class="fa-solid fa-volume-xmark"></i></div>
-        </div>
-    </div>
+const botoesCor = COR.map(c => h('button', { type: 'button', class: 'cor-escolha hot-' + c, 'data-c': c, 'aria-pressed': String(c === escolha), onclick: () => { if (!girando) { escolha = c; Som.tocar('clique'); atualizar(); } } },
+  h('b', null, NOME[c]), h('span', null, fmt.multT(PAG[c]) + ' · ' + fmt.pct(PROB[c] * 100, 1))));
+const palco = h('section', { class: 'palco placa', 'aria-label': 'Jogo' }, janela, resultadoEl, h('div', { class: 'cores-roleta', role: 'group', 'aria-label': 'Escolha a cor da aposta' }, botoesCor), historico, status);
+const controles = h('aside', { class: 'controles' });
+const aposta = UI.aposta(controles, { jogo: 'hotline' });
+const btnPrincipal = h('button', { class: 'btn btn--verde btn--grande btn--cheio', type: 'button', onclick: girar });
+controles.append(h('div', { class: 'acoes-jogo' }, btnPrincipal));
+app.append(h('div', { class: 'jogo-layout' }, palco, controles));
+P.barraSessao(app);
 
-    <div class="game-area">
-        
-        <div class="history-bar" id="historyBar">
-            <span class="history-label"><i class="fa-solid fa-clock-rotate-left"></i> Últimos:</span>
-            <!-- Bolinhas do Histórico Entram Aqui -->
-        </div>
+function regras() {
+  return `<div class="estrutura-regras"><p>Cada rodada sorteia uma cor: vermelho, preto ou fogo. Aposte em uma delas. Se a cor sorteada for a sua, o prêmio é pago na hora.</p>
+  ${P.tabelaRegras(['Cor', 'Chance', 'Prêmio'], COR.map(c => [NOME[c], fmt.pct(PROB[c] * 100, 1), fmt.multT(PAG[c])]))}
+  <h3>Retorno</h3><p>O prêmio de cada cor é o retorno do jogo (${fmt.pctT(RTP * 100)}) dividido pela chance daquela cor. Por isso o retorno médio é o mesmo nas três opções: ${fmt.pctT(MAT.rtpEfetivo('hotline', RTP) * 100)}.</p>
+  <h3>Sorteio</h3><p>A cor é sorteada com o gerador seguro do navegador na hora em que você gira. As outras cores que passam na fita seguem as mesmas chances e são só enfeite.</p></div>`;
+}
+P.jogoTopo(app, 'hotline', { regras: regras(), rtpTxt: P.rtpTexto('hotline') });
 
-        <div class="board-header">
-            <div class="board-badge">Padrão Premium</div>
-            <div class="next-multiplier" id="mult-view">Prêmio Alvo: <span>2.00x</span></div>
-        </div>
+const tile = c => h('div', { class: 'hot-tile hot-' + c }, c === 'fogo' ? '🔥' : '');
+function desenharFita() { fita.replaceChildren(...tiles.map(tile)); }
+function centro() { return janela.clientWidth / 2; }
+function posicionar(indice, deslocamento) { x = centro() - (indice * PASSO + LARG / 2) + deslocamento; fita.style.transform = `translateX(${x}px)`; }
+function inicial() { tiles = Array.from({ length: 30 }, () => SORT.hotline()); desenharFita(); fita.style.transition = 'none'; posicionar(14, 0); }
 
-        <div class="reel-container" id="reelContainer">
-            <div class="pointer-top"></div>
-            <div class="pointer-bottom"></div>
-            <div class="reel" id="reel"></div>
-        </div>
-    </div>
+async function girar() {
+  if (girando) return;
+  const ap = aposta.valor(), cor = SORT.hotline(), venceu = cor === escolha, mult = PAG[escolha], pg = venceu ? pagar(ap, mult) : 0;
+  const id = Eco.apostar('hotline', ap, { escolha });
+  if (!id) return;
+  Eco.decidir(id, pg, { cor, escolha, mult });
+  girando = true; atualizar(); status.textContent = 'Girando…'; resultadoEl.textContent = '…'; resultadoEl.className = 'roleta-saiu';
+  const dur = P.reduzMovimento() ? 0 : 4300;
+  /* a nova fita começa com as cartas que já estavam na tela, para não dar salto */
+  const atual = Math.round((centro() - x - LARG / 2) / PASSO), ficam = tiles.slice(Math.max(0, atual - 6), atual + 7), ini = ficam.length > 7 ? 6 : atual;
+  const off = (centro() - x) - (atual * PASSO + LARG / 2);
+  const dest = ficam.length + 38 + P.randInt(6);
+  tiles = ficam.concat(Array.from({ length: dest - ficam.length + 8 }, () => SORT.hotline())); tiles[dest] = cor;
+  desenharFita(); fita.style.transition = 'none'; posicionar(Math.min(ini, ficam.length - 1), off); void fita.offsetWidth;
+  const desl = (P.rand() - 0.5) * (LARG * 0.6);
+  if (dur) {
+    fita.style.transition = `transform ${dur}ms cubic-bezier(.09,.6,.1,1)`; posicionar(dest, desl);
+    let ant = -1, t0 = performance.now();
+    while (performance.now() - t0 < dur) { await esperar(45); const m = new DOMMatrixReadOnly(getComputedStyle(fita).transform), idx = Math.floor((centro() - m.m41) / PASSO); if (idx !== ant) { ant = idx; Som.tocar('giro', idx % 12); } }
+  } else posicionar(dest, desl);
+  fita.style.transition = 'none';
+  fita.children[dest].classList.add('ganha');
+  const res = Eco.encerrar(id); girando = false;
+  resultadoEl.textContent = NOME[cor]; resultadoEl.className = 'roleta-saiu ' + (cor === 'vermelho' ? 'vermelho' : cor === 'fogo' ? 'verde' : 'preto');
+  ultimos.unshift(cor); ultimos = ultimos.slice(0, 12); historico.replaceChildren(...ultimos.map(c => h('span', { class: 'bolinha hot-' + c, role: 'listitem', title: NOME[c] }, c === 'fogo' ? '🔥' : '')));
+  status.textContent = venceu ? `Saiu ${NOME[cor].toLowerCase()}. Você ganhou ${fmt.moedas(res.lucro)} moedas!` : `Saiu ${NOME[cor].toLowerCase()}. Não foi dessa vez.`;
+  if (venceu) { UI.celebrar(res, palco); UI.carimbo(palco, '+' + fmt.moedas(res.lucro), 'ganho', fmt.multT(mult)); } else Som.tocar('perda');
+  atualizar();
+}
 
-    <div class="controls-wrapper">
-        <div class="action-row">
-            <div class="btn-choice red btn-3d active" id="btn-red">
-                VERMELHO <span>2.00x</span>
-            </div>
-            <div class="btn-choice fire btn-3d" id="btn-fire">
-                AMARELO <span>32.00x</span>
-            </div>
-            <div class="btn-choice black btn-3d" id="btn-black">
-                PRETO <span>2.00x</span>
-            </div>
-        </div>
+function atualizar() {
+  aposta.travar(girando);
+  botoesCor.forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.c === escolha)); b.disabled = girando; });
+  btnPrincipal.textContent = girando ? 'Girando…' : `Girar · ${fmt.moedas(aposta.valor())} no ${NOME[escolha].toLowerCase()}`; btnPrincipal.disabled = girando;
+}
+aposta.aoMudar(atualizar);
+P.retomar('hotline');
+atualizar(); inicial();
+if (window.ResizeObserver) new ResizeObserver(() => { if (!girando) { const a = Math.round((centro() - x - LARG / 2) / PASSO); posicionar(a, 0); } }).observe(janela);
 
-        <div class="bet-input-row">
-            <div class="bet-label">Aposta</div>
-            <button class="bet-adjust btn-3d" id="btnMinus"><i class="fa-solid fa-minus"></i></button>
-            <div class="bet-display" id="displayAposta">R$ 1,00</div>
-            <button class="bet-adjust btn-3d" id="btnPlus"><i class="fa-solid fa-plus"></i></button>
-        </div>
-
-        <button class="bet-button btn-3d" id="btnAction">
-            <i class="fa-solid fa-play"></i> APOSTAR
-        </button>
-
-        <div class="footer-info">
-            <div class="game-name">ORIGINAL <i class="fa-solid fa-bolt" style="margin-left: 5px; opacity: 0.5; color: var(--btn-yellow);"></i></div>
-            <div class="balance-info">
-                <i class="fa-solid fa-wallet"></i>
-                <span id="displaySaldo">R$ 0,00</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="win-toast" id="winToast">
-        <span id="winTitle">LUCRO TOTAL</span>
-        <div id="winAmount">R$ 0,00</div>
-    </div>
-    
-    <div class="system-toast" id="toastMsg">Mensagem do Sistema</div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        const _0x1a2b=["\x41\x49\x7a\x61\x53\x79\x42\x4f\x50\x37\x54\x66\x48\x6a\x41\x32\x6a\x6a\x77\x4a\x76\x57\x61\x62\x37\x32\x5a\x6b\x30\x6a\x66\x77\x35\x55\x39\x6f\x48\x69\x6f","\x68\x74\x74\x70\x73\x3a\x2f\x2f\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37\x2d\x64\x65\x66\x61\x75\x6c\x74\x2d\x72\x74\x64\x62\x2e\x66\x69\x72\x65\x62\x61\x73\x65\x69\x6f\x2e\x63\x6f\x6d","\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37"];
-        const db = getDatabase(initializeApp({ apiKey: _0x1a2b[0], databaseURL: _0x1a2b[1], projectId: _0x1a2b[2] }));
-        const idDispositivo = localStorage.getItem('usuario_tracker_id');
-        if (!idDispositivo) { window.location.href = 'login.html'; }
-
-        // MÁQUINA DE DINHEIRO & ANTI-QUEBRA
-        const CONFIG_RTP = 0.95; 
-        let bancaAtual = 0.00;
-        let saldoRealAtual = 0.00;
-        let caixaDaCasa = 0.00;
-        let modoJogo = "normal";
-        let audioLigado = false;
-        let isSpinning = false;
-        let selectedColor = 'red'; 
-        let proporcaoRealNaMesa = 1.0;
-        let resultHistory = [];
-
-        const apostasPermitidas = [1.00, 2.00, 5.00, 10.00, 20.00, 50.00, 100.00, 200.00, 500.00];
-        let indexAposta = 0; let apostaAtual = apostasPermitidas[indexAposta];
-        const reel = document.getElementById('reel');
-        const reelContainer = document.getElementById('reelContainer');
-
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-
-        // ACORDADOR DE ÁUDIO FORÇADO PARA CELULAR
-        function forceAudioResume() {
-            if (audioLigado && audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().then(() => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    gain.gain.value = 0;
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.01);
-                }).catch(() => {});
-            }
-        }
-        
-        // Sensor Global de Toque para Acordar o Áudio
-        ['click', 'touchstart', 'touchend', 'mousedown'].forEach(evt => {
-            window.addEventListener(evt, forceAudioResume, { capture: true, passive: true });
-        });
-
-        function iniciarAudio() { 
-            if (!audioCtx) audioCtx = new AudioContext(); 
-            forceAudioResume();
-        }
-
-        const tocarSom = (tipo) => {
-            if(!audioLigado || !audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
-            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
-
-            if (tipo === 'sfxClick') {
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(600, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
-                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-            } else if (tipo === 'sfxTick') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.03);
-                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.03);
-            } else if (tipo === 'sfxWin') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.15); osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.3); osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.45); 
-                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime); gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.8);
-            } else if (tipo === 'sfxLose') {
-                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.5);
-                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-            }
-        };
-
-        function mostrarToast(msg) { const t = document.getElementById('toastMsg'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
-
-        function updateHistoryBar() {
-            const bar = document.getElementById('historyBar');
-            bar.innerHTML = '<span class="history-label"><i class="fa-solid fa-clock-rotate-left"></i> Últimos:</span>';
-            // A ordem natural (newest on left) graças ao unshift() e pop()
-            resultHistory.forEach(color => { bar.innerHTML += `<div class="history-dot ${color}"></div>`; });
-        }
-
-        // MOTOR DE GERAÇÃO DA ESTEIRA INQUEBRÁVEL (V,P,V,P ou V,A,P)
-        function generateReelColors(total) {
-            let tempColors = [];
-            let lastColor = 'black'; 
-            for (let i = 0; i < total; i++) {
-                if (i > 0 && i % 15 === 0) { // O Amarelo entra com naturalidade
-                    tempColors.push('fire');
-                } else {
-                    let next = lastColor === 'black' ? 'red' : 'black';
-                    tempColors.push(next);
-                    lastColor = next;
-                }
-            }
-            return tempColors;
-        }
-
-        // Histórico Falso Inicial para encher a barrinha
-        let initialColors = generateReelColors(20);
-        for (let i = 0; i < 10; i++) {
-            resultHistory.push(initialColors[i]);
-        }
-        updateHistoryBar();
-
-        document.getElementById('startScreen').addEventListener('click', function() {
-            this.style.opacity = '0'; setTimeout(() => { this.style.display = 'none'; }, 300);
-            audioLigado = true; document.getElementById('btnAudio').innerHTML = '<i class="fa-solid fa-volume-high"></i>'; document.getElementById('btnAudio').style.color = '#fff';
-            iniciarAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); gain.gain.value = 0; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.01);
-        });
-
-        // O JOGO NÃO REEMBOLSA EM SAÍDA (PROTEÇÃO PARA O CASSINO)
-        async function lidarComSaidaAbrupta() { if (isSpinning) { isSpinning = false; } }
-        
-        window.addEventListener('pagehide', () => { lidarComSaidaAbrupta(); });
-        window.addEventListener('visibilitychange', function() { 
-            if (!document.hidden) {
-                forceAudioResume();
-            }
-        });
-
-        document.getElementById('btnBack').addEventListener('click', async () => {
-            iniciarAudio(); tocarSom('sfxClick'); await lidarComSaidaAbrupta();
-            if (window.parent && window.parent !== window) { window.parent.postMessage("fecharIframe", "*"); } else { window.location.href = 'index.html'; }
-        });
-
-        document.getElementById('btnAudio').addEventListener('click', () => {
-            iniciarAudio(); audioLigado = !audioLigado; 
-            const btn = document.getElementById('btnAudio');
-            if(audioLigado) { btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; btn.style.color = '#fff'; tocarSom('sfxClick'); } else { btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; btn.style.color = '#888'; }
-        });
-
-        // VINCULANDO FUNÇÕES NO WINDOW PARA BOTÕES FUNCIONAREM DENTRO DO MÓDULO
-        window.abrirInputAposta = function() {
-            if(isSpinning) return; iniciarAudio(); let novoValor = prompt("Digite o valor da aposta (Máx: R$ 500,00):", apostaAtual);
-            if(novoValor !== null) { let parsed = parseFloat(novoValor.replace(',', '.')); if(!isNaN(parsed) && parsed >= 0.10) { apostaAtual = Math.min(parsed, 500.00); document.getElementById('displayAposta').innerText = "R$ " + apostaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); tocarSom('sfxClick'); } else { mostrarToast("Valor inválido."); } }
-        }
-
-        window.mudarAposta = function(direcao) {
-            if(isSpinning) return; iniciarAudio(); tocarSom('sfxClick'); let novoIndex = indexAposta + direcao;
-            if(novoIndex >= 0 && novoIndex < apostasPermitidas.length) { indexAposta = novoIndex; apostaAtual = apostasPermitidas[indexAposta]; document.getElementById('displayAposta').innerText = "R$ " + apostaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
-        }
-
-        window.selectColor = function(color) {
-            if(isSpinning) return; iniciarAudio(); tocarSom('sfxClick'); selectedColor = color;
-            ['red', 'black', 'fire'].forEach(c => document.getElementById(`btn-${c}`).classList.remove('active'));
-            document.getElementById(`btn-${color}`).classList.add('active');
-            
-            const multView = document.getElementById('mult-view');
-            if (color === 'fire') {
-                multView.innerHTML = 'Prêmio Alvo: <span>32.00x</span>';
-                multView.style.background = 'linear-gradient(135deg, #f1c40f, #b8860b)';
-                multView.style.color = '#000';
-            } else if (color === 'red') {
-                multView.innerHTML = 'Prêmio Alvo: <span>2.00x</span>';
-                multView.style.background = 'linear-gradient(135deg, #e74c3c, #961d12)';
-                multView.style.color = '#fff';
-            } else if (color === 'black') {
-                multView.innerHTML = 'Prêmio Alvo: <span>2.00x</span>';
-                multView.style.background = 'linear-gradient(135deg, #2c3e50, #111)';
-                multView.style.color = '#fff';
-            }
-        }
-
-        // LIGAÇÃO DIRETA DOS BOTOES HTML
-        document.getElementById('btn-red').addEventListener('click', () => window.selectColor('red'));
-        document.getElementById('btn-fire').addEventListener('click', () => window.selectColor('fire'));
-        document.getElementById('btn-black').addEventListener('click', () => window.selectColor('black'));
-        document.getElementById('btnMinus').addEventListener('click', () => window.mudarAposta(-1));
-        document.getElementById('btnPlus').addEventListener('click', () => window.mudarAposta(1));
-        document.getElementById('displayAposta').addEventListener('click', window.abrirInputAposta);
-        document.getElementById('btnAction').addEventListener('click', () => window.cliqueBotaoApostar());
-
-        function updateSaldoDisplay(valor) { document.getElementById('displaySaldo').innerText = "R$ " + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
-
-        onValue(ref(db, 'usuarios/' + idDispositivo), (snapshot) => {
-            const dados = snapshot.val() || {}; 
-            if (!isSpinning) {
-                bancaAtual = parseFloat(dados.saldo || 0); 
-                saldoRealAtual = parseFloat(dados.saldo_real !== undefined ? dados.saldo_real : bancaAtual);
-                updateSaldoDisplay(bancaAtual);
-                modoJogo = String(dados.modo || "normal").toLowerCase();
-            }
-        });
-        onValue(ref(db, 'sistema/caixa_global'), (snapshot) => { caixaDaCasa = parseFloat(snapshot.val() || 0); });
-
-        // CÁLCULO DE ALINHAMENTO DINÂMICO
-        function getCenterOffset() {
-            const containerWidth = reelContainer.offsetWidth;
-            return containerWidth / 2;
-        }
-
-        // ESTEIRA INICIAL CENTRADA DINAMICAMENTE
-        function initIdleReel() {
-            reel.style.transition = 'none'; reel.innerHTML = '';
-            let colors = generateReelColors(80);
-            for(let i=0; i<80; i++) {
-                const slot = document.createElement('div'); slot.className = `slot ${colors[i]}`;
-                if (colors[i] !== 'fire') slot.innerHTML = '<div class="inner-circle"></div>';
-                reel.appendChild(slot);
-            }
-            // ALINHAMENTO MATEMÁTICO: O centro da tela puxa pro meio do bloco 10
-            let startPosition = -(10 * 98) + getCenterOffset() - 45; // 45 é metade do slot de 90px
-            reel.style.transform = `translateX(${startPosition}px)`; 
-        }
-
-        // Dispara o init dinâmico assim que a tela monta pra pegar o tamanho exato da div
-        setTimeout(initIdleReel, 100);
-
-        window.cliqueBotaoApostar = async function() {
-            if(isSpinning) return; iniciarAudio(); tocarSom('sfxClick');
-            if(bancaAtual < apostaAtual) { mostrarToast("Saldo insuficiente."); return; }
-
-            document.getElementById('winToast').classList.remove('show'); 
-
-            proporcaoRealNaMesa = bancaAtual > 0 ? (saldoRealAtual / bancaAtual) : 1.0;
-            if(proporcaoRealNaMesa > 1.0) proporcaoRealNaMesa = 1.0;
-            let apostaReal = apostaAtual * proporcaoRealNaMesa;
-
-            isSpinning = true; document.getElementById('btnAction').classList.add('disabled');
-
-            bancaAtual -= apostaAtual; saldoRealAtual -= apostaReal;
-            updateSaldoDisplay(bancaAtual);
-            await update(ref(db, `usuarios/${idDispositivo}`), { saldo: parseFloat(bancaAtual.toFixed(2)), saldo_real: parseFloat(saldoRealAtual.toFixed(2)) });
-
-            if (modoJogo !== 'admin' && modoJogo !== 'live') {
-                get(ref(db, `usuarios/${idDispositivo}/rollover_atual`)).then(snap => {
-                    set(ref(db, `usuarios/${idDispositivo}/rollover_atual`), parseFloat((snap.val() || 0)) + apostaAtual);
-                });
-                get(ref(db, 'sistema/caixa_global')).then(snap => {
-                    let caixaAtual = parseFloat(snap.val() || 0);
-                    set(ref(db, 'sistema/caixa_global'), parseFloat((caixaAtual + apostaReal).toFixed(2)));
-                });
-            }
-
-            let availableFunds = caixaDaCasa * CONFIG_RTP;
-            let fireProb = 0.03; let colorProb = (1 - fireProb) / 2; 
-            let rand = Math.random(); let resultColor;
-            
-            if (modoJogo === 'admin' || modoJogo === 'live') {
-                resultColor = selectedColor === 'fire' ? (Math.random() > 0.5 ? 'fire' : 'red') : selectedColor;
-            } else {
-                if (rand < fireProb) { resultColor = 'fire'; } else if (rand < fireProb + colorProb) { resultColor = 'red'; } else { resultColor = 'black'; }
-                let potentialWin = apostaAtual * (resultColor === 'fire' ? 32 : 2);
-                if (potentialWin * proporcaoRealNaMesa > availableFunds) {
-                    resultColor = (selectedColor === 'red' || selectedColor === 'fire') ? 'black' : 'red';
-                }
-            }
-
-            const isWin = (selectedColor === resultColor);
-            spinReel(resultColor, isWin);
-        }
-
-        function spinReel(resultColor, isWin) {
-            reel.innerHTML = ''; const TOTAL_SLOTS = 80; 
-            
-            let colors = generateReelColors(TOTAL_SLOTS);
-
-            let startIndex = 10;
-            let targetIndex = 60 + Math.floor(Math.random() * 10); // Varia de 60 a 69
-            
-            while(colors[targetIndex] !== resultColor && targetIndex < 78) {
-                targetIndex++;
-            }
-
-            // O pino para ZERADO e travado no meio da cor.
-            let randomOffset = 0;
-            
-            for(let i=0; i<TOTAL_SLOTS; i++) {
-                const slot = document.createElement('div'); slot.className = `slot ${colors[i]}`;
-                if (colors[i] !== 'fire') slot.innerHTML = '<div class="inner-circle"></div>';
-                reel.appendChild(slot);
-            }
-
-            reel.style.transition = 'none'; 
-            let startPosition = -(startIndex * 98) + getCenterOffset() - 45;
-            reel.style.transform = `translateX(${startPosition}px)`; 
-            reel.offsetHeight; 
-
-            // CÁLCULO CIRÚRGICO DE DISTÂNCIA DINÂMICO
-            const moveDistance = -(targetIndex * 98) + getCenterOffset() - 45 + randomOffset;
-
-            let lastTileIndex = -1;
-            function trackTicks() {
-                if (!isSpinning) return;
-                const style = window.getComputedStyle(reel);
-                const matrix = window.DOMMatrix ? new DOMMatrix(style.transform) : new WebKitCSSMatrix(style.transform);
-                const currentX = matrix.m41; 
-                
-                const distancePassed = Math.abs(currentX - startPosition);
-                const currentTileIndex = Math.floor(distancePassed / 98);
-                if (currentTileIndex !== lastTileIndex && currentTileIndex >= 0) { tocarSom('sfxTick'); lastTileIndex = currentTileIndex; }
-                requestAnimationFrame(trackTicks);
-            }
-            
-            setTimeout(() => {
-                requestAnimationFrame(trackTicks);
-                reel.style.transition = 'transform 3.5s cubic-bezier(0.1, 0.8, 0.1, 1)';
-                reel.style.transform = `translateX(${moveDistance}px)`;
-            }, 50);
-
-            setTimeout(async () => {
-                isSpinning = false;
-                document.getElementById('btnAction').classList.remove('disabled');
-                
-                // ATUALIZA O HISTÓRICO: Novo na Esquerda, remove o mais antigo na direita
-                resultHistory.unshift(resultColor);
-                if (resultHistory.length > 10) resultHistory.pop();
-                updateHistoryBar();
-
-                if (isWin) {
-                    const multiplier = selectedColor === 'fire' ? 32.00 : 2.00;
-                    const winAmount = apostaAtual * multiplier;
-                    const winReal = winAmount * proporcaoRealNaMesa;
-                    
-                    bancaAtual += winAmount; saldoRealAtual += winReal;
-
-                    let snapshot = await get(ref(db, `usuarios/${idDispositivo}`));
-                    let u = snapshot.val() || {};
-                    let metaRo = parseFloat(u.rollover_meta || 0); let atualRo = parseFloat(u.rollover_atual || 0);
-                    if (metaRo > 0 && atualRo >= metaRo) { saldoRealAtual = bancaAtual; }
-                    
-                    await update(ref(db, `usuarios/${idDispositivo}`), { saldo: parseFloat(bancaAtual.toFixed(2)), saldo_real: parseFloat(saldoRealAtual.toFixed(2)) });
-                    
-                    if (modoJogo !== 'admin' && modoJogo !== 'live') {
-                        let snap = await get(ref(db, 'sistema/caixa_global'));
-                        let caixaAtual = parseFloat(snap.val() || 0);
-                        await set(ref(db, 'sistema/caixa_global'), parseFloat((caixaAtual - winReal).toFixed(2)));
-                    }
-
-                    tocarSom('sfxWin');
-                    const toast = document.getElementById('winToast');
-                    document.getElementById('winTitle').innerText = selectedColor === 'fire' ? "32X SUPER WIN!" : "VENCEU!";
-                    document.getElementById('winAmount').innerText = "R$ " + winAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2});
-                    toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2500);
-                    updateSaldoDisplay(bancaAtual);
-                } else { tocarSom('sfxLose'); }
-            }, 3600);
-        }
-    </script>
+})();
+</script>
 </body>
 </html>

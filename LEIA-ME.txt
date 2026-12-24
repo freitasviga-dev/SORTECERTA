@@ -1,0 +1,116 @@
+PARQUE SORTE CERTA, versão 1.0.0
+================================
+
+O que é
+-------
+Um parque de 10 jogos de brincadeira que roda direto no navegador, sem
+servidor, sem login e sem banco de dados. Funciona no GitHub Pages do jeito
+que está. As moedas são virtuais: ninguém compra, saca ou troca por dinheiro.
+
+Jogos: Mines, Foguete, Plinko, Dice, Roleta Imperial, Goal, Hilo, Hotline,
+Raspadinha e Bingo. Mais a Barraca de Prêmios (presente diário, roda do dia,
+missões, 30 conquistas, prateleira de 24 itens colecionáveis e Passe do
+Parque de 30 níveis), o Desafio do Dia, o Perfil (nível, gráfico do saldo,
+temas, backup) e a página Regras e transparência.
+
+
+ANTES DE TROCAR O SITE (importante)
+-----------------------------------
+1. Quem tem saldo de dinheiro de verdade no site antigo precisa receber de
+   volta antes da troca. O site novo não enxerga esses saldos.
+2. O site antigo guardava telefone e senha dos jogadores (a senha em texto
+   puro) no Firebase. Esses dados continuam lá mesmo depois que você trocar
+   os arquivos. Apague o banco de dados no painel do Firebase, ou pelo menos
+   feche as regras de acesso. O histórico do GitHub também guarda os arquivos
+   antigos, inclusive a configuração de acesso ao Firebase, então apagar só
+   os arquivos do site não basta.
+3. Avise os jogadores de que o parque mudou para moedas virtuais.
+
+
+COMO SUBIR NO GITHUB (passo a passo)
+------------------------------------
+1. Abra o repositório do site no GitHub.
+2. Apague estes 5 arquivos antigos (abra cada um, toque nos três pontinhos
+   e escolha Delete file, depois Commit changes):
+      login.html   saldo.html   saque.html   admin.html   faturamento.html
+   Se existir qualquer outro arquivo ou pasta do site antigo (imagens,
+   scripts), apague também. O site novo não usa nada do antigo.
+3. Descompacte o zip no seu aparelho. Entre na pasta e selecione TODOS os
+   arquivos (não a pasta).
+4. No repositório: Add file, Upload files, arraste ou escolha os arquivos,
+   escreva uma mensagem (por exemplo "Parque Sorte Certa 1.0") e toque em
+   Commit changes. Se o GitHub perguntar se pode substituir arquivos que já
+   existem (index.html, por exemplo), pode.
+5. Espere 1 a 2 minutos. O GitHub Pages publica sozinho.
+
+Os arquivos têm que ficar todos juntos na raiz do repositório, sem subpasta.
+Suba todos de uma vez: o modo offline guarda uma cópia de tudo e precisa de
+todos os arquivos do pacote.
+
+
+COMO MUDAR AS TAXAS E O RESTO (arquivo ajustes.js)
+--------------------------------------------------
+O ajustes.js é o único arquivo que você precisa editar. Abra no GitHub
+(lápis de editar), mude o número, toque em Commit changes. Em poucos minutos
+os jogadores já veem a mudança, e ela aparece na tela deles.
+
+  rtp          Taxa de retorno de cada jogo, em %. 95 quer dizer que de cada
+               100 moedas apostadas, 95 voltam aos jogadores e 5 ficam com a
+               casa, em média, a longo prazo. Vale de 50 a 99,5. O número que
+               aparece na tela do jogo, no lobby e na página Regras é sempre
+               calculado a partir deste valor, então nunca fica diferente do
+               que o jogo faz de verdade.
+  moedasIniciais, apostaMin, apostaMax
+  recarga      Recarga grátis quando o jogador fica sem moedas.
+  presenteDiario
+  temporada    Troque o id para começar uma temporada nova do Passe.
+  temaPadrao   quermesse, noite, junina ou natal.
+  lembreteMinutos, aviso, whatsapp, mensagemWhatsapp
+  manutencao   true fecha o parque inteiro até você voltar para false.
+
+Dica: depois de mudar o RTP de um jogo, o resultado de cada rodada continua
+sendo sorteado de verdade. O parque não olha o saldo de ninguém, não escolhe
+quem ganha e não muda o resultado no meio da rodada. Só a taxa muda.
+
+
+COMO O JOGADOR INSTALA NO CELULAR
+---------------------------------
+Android (Chrome): menu dos três pontinhos, Instalar app.
+iPhone (Safari): botão de compartilhar, Adicionar à Tela de Início.
+Também tem o botão "Instalar no celular" no lobby e no Perfil. Depois de
+aberto uma vez, o parque funciona mesmo sem internet.
+
+
+O QUE NÃO ESTÁ NESTE PACOTE, DE PROPÓSITO
+-----------------------------------------
+- Depósito, saque, PIX e saldo em dinheiro. Apostar dinheiro no Brasil
+  exige autorização do Ministério da Fazenda (Lei 14.790/2023). Sem ela, a
+  operação é clandestina e pode ser bloqueada e punida. Isso não é
+  aconselhamento jurídico: se um dia quiser operar apostas de verdade, fale
+  com um advogado da área antes.
+- Qualquer coisa que mude o resultado de uma rodada de acordo com o caixa,
+  contas "especiais" (modo influenciador) e avisos de ganhadores inventados.
+  O site novo não faz nada disso, e a página Regras explica isso para o
+  jogador.
+- Cadastro, senha e banco de dados. O progresso de cada jogador fica só no
+  aparelho dele. Ele pode fazer backup e restaurar pelo Perfil. O código de
+  backup não é à prova de adulteração, e não precisa ser: as moedas não
+  valem nada fora do parque.
+- O WhatsApp ficou só como botão de suporte.
+
+
+ARQUIVOS DO PACOTE
+------------------
+index.html            lobby
+mines.html goal.html plinko.html dice.html hilo.html roleta.html
+hotline.html raspadinha.html foguete.html bingo.html     os 10 jogos
+premios.html perfil.html regras.html                     páginas do parque
+ajustes.js            as suas configurações (o único para editar)
+parque.js parque.css  o motor do parque e o visual
+sw.js manifest.webmanifest icone-*.png     app instalável e modo offline
+fonte-*.woff LICENCA-FONTES.txt            fontes Bitter e Fira Sans (licença OFL)
+LEIA-ME.txt           este arquivo (pode ficar ou sair do repositório)
+
+Se algo não abrir do jeito esperado depois de subir, espere 2 minutos e
+atualize a página puxando para baixo. Para o navegador pegar a versão nova
+logo, feche e abra o app instalado uma vez.

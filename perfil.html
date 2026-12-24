@@ -1,384 +1,245 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR" data-tema="quermesse">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SorteCerta - Meu Perfil</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- ANTI-CACHE STRICT -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, s-maxage=0, post-check=0, pre-check=0">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <meta http-equiv="Clear-Site-Data" content="cache">
-
-    <style>
-        :root {
-            --bg-main: #0a0a0c;
-            --bg-card: rgba(24, 24, 27, 0.7);
-            --gold: #f1c40f;
-            --gold-dark: #b8860b;
-            --green: #2ecc71;
-            --red: #ff1744;
-            --text-main: #f4f4f5;
-            --text-muted: #a1a1aa;
-            --border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-
-        body { background-color: var(--bg-main); color: var(--text-main); padding-bottom: 90px; overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; }
-
-        /* --- HEADER BANCÁRIO --- */
-        .header {
-            position: sticky; top: 0; width: 100%; background: rgba(18, 18, 20, 0.95);
-            backdrop-filter: blur(15px); z-index: 1000; border-bottom: 1px solid var(--border-color);
-            display: flex; justify-content: space-between; align-items: center; padding: 15px;
-            padding-top: calc(15px + env(safe-area-inset-top)); box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
-        .btn-back { color: var(--text-muted); text-decoration: none; font-size: 20px; transition: 0.2s; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.05); }
-        .btn-back:active { background: rgba(255,255,255,0.1); color: #fff; }
-        .page-title { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.5px; text-transform: uppercase; }
-
-        .container { flex: 1; max-width: 600px; margin: 0 auto; padding: 20px 15px; width: 100%; display: flex; flex-direction: column; gap: 20px; }
-
-        /* --- CARTÃO DE USUÁRIO (ID) --- */
-        .profile-card {
-            background: linear-gradient(135deg, rgba(26, 26, 30, 0.9) 0%, rgba(10, 10, 12, 0.9) 100%); border: 1px solid var(--gold);
-            border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 15px;
-            box-shadow: 0 10px 30px rgba(241, 196, 15, 0.1); position: relative; overflow: hidden; backdrop-filter: blur(10px);
-        }
-        .profile-card::after { content: ''; position: absolute; right: -20px; bottom: -20px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(241,196,15,0.2) 0%, transparent 70%); }
-        
-        .avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(45deg, var(--gold), var(--gold-dark)); display: flex; align-items: center; justify-content: center; font-size: 28px; color: #000; border: 2px solid #fff; z-index: 1; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4); }
-        .user-info { z-index: 1; flex: 1; }
-        .user-name { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
-        
-        .user-id-box { display: flex; align-items: center; gap: 8px; }
-        .user-id { font-family: monospace; color: var(--gold); background: rgba(241, 196, 15, 0.1); padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; border: 1px solid rgba(241, 196, 15, 0.3); letter-spacing: 1px; }
-        .btn-copy-id { background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-muted); cursor: pointer; font-size: 14px; transition: 0.2s; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
-        .btn-copy-id:active { color: var(--green); border-color: var(--green); transform: scale(0.95); }
-
-        /* --- CARTÃO DE SALDO --- */
-        .wallet-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; backdrop-filter: blur(10px); box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
-        .wallet-header { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px; }
-        .wallet-header i { color: var(--green); }
-        .wallet-balance { font-size: 36px; font-weight: 900; color: var(--green); margin-bottom: 25px; letter-spacing: -1px; }
-        
-        .wallet-actions { display: flex; gap: 12px; }
-        .btn-action { flex: 1; padding: 15px; border-radius: 12px; font-weight: 900; font-size: 13px; text-align: center; text-decoration: none; text-transform: uppercase; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        .btn-action:active { transform: scale(0.96); }
-        .btn-dep { background: linear-gradient(135deg, #00e676, #00b359); color: #000; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.2); }
-        .btn-saq { background: rgba(241, 196, 15, 0.05); border: 1px solid var(--gold); color: var(--gold); }
-
-        /* --- PAINEL DE BÔNUS DE NOVO USUÁRIO --- */
-        .bonus-panel {
-            background: radial-gradient(circle at top right, rgba(155, 81, 224, 0.15), #0a0a0c); 
-            border: 1px solid rgba(155, 81, 224, 0.4); border-radius: 16px; padding: 20px; 
-            position: relative; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.4); 
-            backdrop-filter: blur(10px); margin-bottom: 5px; display: none; /* Só exibe via JS */
-        }
-        .bonus-panel::before { content: '🎁'; position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.05; pointer-events: none; }
-        .bonus-title { font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .bonus-title i { color: #d08aff; filter: drop-shadow(0 0 5px rgba(155, 81, 224, 0.5)); }
-        .bonus-desc { font-size: 12px; color: #ccc; margin-bottom: 15px; line-height: 1.5; z-index: 2; position: relative; }
-        
-        .bonus-buttons { display: flex; gap: 10px; z-index: 2; position: relative; }
-        .btn-bonus-action { flex: 1; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 12px; text-transform: uppercase; cursor: pointer; transition: 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-        .btn-bonus-action:active { transform: translateY(4px); box-shadow: none !important; }
-        
-        .btn-bonus-activate { background: linear-gradient(135deg, #9b51e0, #6a1b9a); color: #fff; box-shadow: 0 4px 0 #4a148c; }
-        .btn-bonus-cancel { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; box-shadow: 0 4px 0 #922b21; }
-        .btn-bonus-deposit { background: linear-gradient(135deg, var(--green), #00b359); color: #000; box-shadow: 0 4px 0 #006633; }
-
-        /* --- LISTA DE MENUS --- */
-        .menu-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
-        .menu-item { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: #fff; transition: 0.2s; backdrop-filter: blur(10px); cursor: pointer; }
-        .menu-item:active { background: rgba(255,255,255,0.05); transform: scale(0.98); }
-        .menu-left { display: flex; align-items: center; gap: 15px; }
-        .menu-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 18px; border: 1px solid rgba(255,255,255,0.05); }
-        .menu-text { font-size: 14px; font-weight: 700; }
-        .menu-item i.fa-chevron-right { color: var(--text-muted); font-size: 14px; }
-
-        .app-version { text-align: center; font-size: 11px; color: #555; font-weight: bold; margin-bottom: 10px; }
-
-        /* --- MENU INFERIOR --- */
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(18, 18, 20, 0.95);
-            backdrop-filter: blur(15px); border-top: 1px solid var(--border-color); display: flex; justify-content: space-evenly;
-            padding: 12px 0; z-index: 1000; padding-bottom: calc(12px + env(safe-area-inset-bottom));
-        }
-        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); text-decoration: none; font-size: 10px; font-weight: 900; gap: 6px; transition: 0.2s; width: 40%; text-transform: uppercase; letter-spacing: 1px; }
-        .nav-item i { font-size: 24px; transition: 0.2s; }
-        .nav-item.active { color: var(--gold); }
-        .nav-item.active i { filter: drop-shadow(0 0 10px rgba(241,196,15,0.5)); transform: translateY(-2px); }
-
-        /* --- MODAIS DE POPUP --- */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
-        .modal-content { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 400px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 85vh; display: flex; flex-direction: column; }
-        .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-        .modal-body { font-size: 13px; color: #ccc; line-height: 1.6; overflow-y: auto; margin-bottom: 20px; flex: 1; padding-right: 5px; }
-        .btn-close-modal { width: 100%; background: #333; color: #fff; border: none; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; flex-shrink: 0; transition: 0.2s; }
-        .btn-close-modal:active { background: #555; }
-
-        /* Estilos do Histórico */
-        .trans-list { display: flex; flex-direction: column; gap: 10px; }
-        .trans-card { background: #121214; border: 1px solid #27272a; padding: 12px 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .trans-info { display: flex; align-items: center; gap: 10px; }
-        .trans-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
-        .icon-dep { background: rgba(46, 204, 113, 0.1); color: var(--green); }
-        .icon-saq { background: rgba(231, 76, 60, 0.1); color: var(--red); }
-        .trans-type { font-size: 12px; font-weight: bold; color: #fff; text-transform: uppercase; }
-        .trans-date { font-size: 10px; color: #777; }
-        .trans-val { font-size: 14px; font-weight: 900; }
-        .val-dep { color: var(--green); }
-        .val-saq { color: var(--red); }
-
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Perfil · Parque Sorte Certa</title>
+<meta name="description" content="Seu nível, estatísticas, tema e backup do progresso.">
+<meta property="og:title" content="Parque Sorte Certa">
+<meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3FB8E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorte Certa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<link rel="preload" href="fonte-bitter-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="parque.css">
 </head>
 <body>
+<main id="app" class="estreito"><noscript>Este parque precisa de JavaScript ligado no navegador para funcionar.</noscript></main>
+<script src="ajustes.js"></script>
+<script src="parque.js"></script>
+<script>
+(function () {
+'use strict';
+const P = window.Parque, { h, Prem, UI, Som, Backup, fmt, ic, TEMAS, AVATARES, JOGOS, ORDEM_JOGOS, RARIDADES } = P;
+if (!P.iniciar({ pagina: 'perfil' })) return;
+let S = P.estado(); const A = P.A, app = document.getElementById('app');
+const nvPasse = pred => { const i = Prem.PASSE.findIndex(pred); return i < 0 ? 0 : i + 1; };
+const salvar = () => P.salvar();
+const limpaNome = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
-    <script>
-        if (!localStorage.getItem('usuario_tracker_id')) { window.location.href = 'login.html'; }
-        (function() {
-            if ('caches' in window) { caches.keys().then(function(names) { for (let name of names) caches.delete(name); }); }
-            if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(r) { for (let reg of r) reg.unregister(); }); }
-        })();
-    </script>
+/* ===== carteirinha ===== */
+function vitrineEl() {
+  const ids = (S.perfil.vitrine || []).filter(id => S.prateleira[id]).slice(0, 3), todos = Prem.ITENS;
+  const slots = [0, 1, 2].map(i => { const it = ids[i] && todos.find(x => x.id === ids[i]); return it ? h('span', { class: 'vit-slot cheio', title: it.n, style: { '--cor': RARIDADES[it.r].cor } }, h('i', { 'aria-hidden': 'true' }, it.e), h('span', { class: 'so-leitor' }, it.n)) : h('span', { class: 'vit-slot', 'aria-hidden': 'true' }, '+'); });
+  return h('div', { class: 'vitrine' }, h('div', { class: 'vit-slots', role: 'group', 'aria-label': 'Itens na vitrine' }, slots), h('button', { class: 'btn btn--papel btn--pequeno', type: 'button', onclick: escolherVitrine }, ids.length ? 'Trocar vitrine' : 'Montar vitrine'));
+}
+function escolherVitrine() {
+  const donos = Prem.ITENS.filter(i => S.prateleira[i.id]);
+  let sel = (S.perfil.vitrine || []).filter(id => S.prateleira[id]).slice(0, 3);
+  const grade = h('ul', { class: 'vit-grade' });
+  const pintar = () => grade.replaceChildren(...donos.map(i => { const on = sel.indexOf(i.id) >= 0; return h('li', null, h('button', { type: 'button', class: 'vit-item', 'aria-pressed': String(on), style: { '--cor': RARIDADES[i.r].cor }, 'aria-label': i.n, title: i.n, onclick: () => { if (on) sel = sel.filter(x => x !== i.id); else if (sel.length < 3) sel.push(i.id); else { UI.toast('A vitrine tem 3 lugares. Tire um item para pôr outro.', 'erro'); return; } Som.tocar('clique'); pintar(); } }, h('span', { 'aria-hidden': 'true' }, i.e))); }));
+  const corpo = donos.length ? h('div', null, h('p', null, 'Escolha até 3 itens da sua prateleira para mostrar na carteirinha.'), grade) : h('div', null, h('p', null, 'Sua prateleira ainda está vazia. Abra caixas-surpresa na Barraca de Prêmios para ganhar itens.'), h('a', { class: 'btn btn--rosa btn--cheio', href: 'premios.html#prateleira' }, 'Ir para a prateleira'));
+  if (donos.length) pintar();
+  UI.janela({ titulo: 'Vitrine da carteirinha', corpo, botoes: donos.length ? [{ rotulo: 'Pronto', tipo: 'verde', fn: () => { S.perfil.vitrine = sel.slice(); salvar(); tudo(); } }] : [{ rotulo: 'Fechar', tipo: 'papel' }] });
+}
+function carteirinha() {
+  const ni = P.nivelInfo();
+  const campo = h('input', { id: 'perfil-nome', class: 'cart-nome', type: 'text', maxlength: '16', placeholder: 'Seu apelido', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', 'aria-label': 'Seu apelido', value: S.perfil.nome || '' });
+  const gravar = () => { const v = limpaNome(campo.value); campo.value = v; if (v !== (S.perfil.nome || '')) { S.perfil.nome = v; salvar(); } };
+  campo.addEventListener('change', gravar); campo.addEventListener('blur', gravar);
+  campo.addEventListener('keydown', e => { if (e.key === 'Enter') campo.blur(); });
+  const el = h('section', { class: 'bilhete carteirinha', 'aria-label': 'Sua carteirinha do parque' }, h('div', { class: 'inclina' },
+    h('div', { class: 'cart-topo' }, h('div', { class: 'avatar-grande z2', 'aria-hidden': 'true' }, S.perfil.avatar), h('div', { class: 'cart-dados' }, campo, h('div', { class: 'cart-nivel' }, h('b', null, 'Nível ' + ni.n), h('span', null, ni.titulo)))),
+    h('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': ni.pct, 'aria-label': 'Progresso até o próximo nível' }, h('i', { style: { width: ni.pct + '%' } })),
+    h('p', { class: 'cart-xp' }, `Faltam ${fmt.num(ni.falta)} XP para o nível ${ni.n + 1}. Cada rodada rende XP.`),
+    h('div', { class: 'cart-saldos' }, h('span', null, h('i', { html: ic('moeda') }), h('b', null, fmt.moedas(S.saldo)), ' moedas'), h('span', null, h('i', null, '🎟️'), h('b', null, String(S.bilhetes)), S.bilhetes === 1 ? ' bilhete' : ' bilhetes')),
+    vitrineEl()));
+  UI.inclinar(el, { max: 4 });
+  return el;
+}
 
-    <header class="header">
-        <a href="index.html" class="btn-back"><i class="fa-solid fa-chevron-left"></i></a>
-        <div class="page-title">Área do Jogador</div>
-        <div style="width:40px;"></div>
-    </header>
+/* ===== avatar e tema ===== */
+function secaoAvatar() {
+  const lista = AVATARES.map(av => {
+    const livre = S.desbloq.avatares.indexOf(av) >= 0, nv = nvPasse(p => p.av === av);
+    return h('li', null, h('button', { type: 'button', class: 'avatar-op', 'aria-pressed': String(S.perfil.avatar === av), disabled: !livre, 'aria-label': livre ? 'Avatar ' + av : `Avatar bloqueado: sai no nível ${nv} do Passe`, title: livre ? '' : `Sai no nível ${nv} do Passe do Parque`, onclick: () => { S.perfil.avatar = av; salvar(); Som.tocar('pop'); tudo(); } }, livre ? av : '🔒'));
+  });
+  return h('section', { class: 'secao' }, h('h2', null, 'Avatar'), h('p', { class: 'secao-sub' }, 'Os que estão com cadeado saem no Passe do Parque.'), h('ul', { class: 'avatares' }, lista));
+}
+function secaoTema() {
+  const opcoes = Object.keys(TEMAS).map(k => {
+    const livre = S.desbloq.temas.indexOf(k) >= 0, nv = nvPasse(p => p.tema === k), uso = S.perfil.tema === k;
+    return h('li', null, h('button', { type: 'button', class: 'tema-op', 'aria-pressed': String(uso), disabled: !livre, style: { '--cor': TEMAS[k].cor }, onclick: () => { S.perfil.tema = k; salvar(); P.aplicarTema(); Som.tocar('clique'); tudo(); } },
+      h('span', { class: 'tema-bolha', 'aria-hidden': 'true' }, livre ? TEMAS[k].emoji : '🔒'), h('b', null, TEMAS[k].nome), h('small', null, uso ? 'Em uso' : livre ? 'Tocar para usar' : `Passe, nível ${nv}`)));
+  });
+  return h('section', { class: 'secao' }, h('h2', null, 'Cor do parque'), h('ul', { class: 'temas' }, opcoes));
+}
 
-    <div class="container">
-        
-        <div class="profile-card">
-            <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
-            <div class="user-info">
-                <div class="user-name" id="displayUserName">MEMBRO VIP</div>
-                <div class="user-id-box">
-                    <span class="user-id" id="displayUserId">CARREGANDO...</span>
-                    <button class="btn-copy-id" onclick="copiarID()" id="btnCopyIcon"><i class="fa-regular fa-copy"></i></button>
-                </div>
-            </div>
-        </div>
+/* ===== estatísticas ===== */
+function recibo() {
+  const st = S.stats, taxa = st.rodadas ? ` (${fmt.pct(st.vitorias / st.rodadas * 100, 0)})` : '';
+  const linhas = [
+    ['Rodadas jogadas', fmt.num(st.rodadas)], ['Rodadas ganhas', fmt.num(st.vitorias) + taxa],
+    ['Maior multiplicador', st.maiorMult ? fmt.mult(st.maiorMult) : '—'], ['Maior ganho numa rodada', st.maiorGanho ? fmt.moedas(st.maiorGanho) + ' moedas' : '—'],
+    ['Maior sequência de vitórias', fmt.num(st.maiorSeq)], ['Moedas apostadas', fmt.moedas(st.apostado)], ['Moedas devolvidas', fmt.moedas(st.pago)],
+    ['Seu retorno até agora', st.apostado ? fmt.pct(st.pago / st.apostado * 100, 1) : '—']
+  ];
+  return h('ul', { class: 'recibo' }, linhas.map(([r, v]) => h('li', null, h('span', null, r), h('i', { 'aria-hidden': 'true' }), h('b', null, v))));
+}
+function tabelaJogos() {
+  const lin = ORDEM_JOGOS.map(id => {
+    const j = S.stats.porJogo[id], jogo = JOGOS[id];
+    return h('tr', null, h('th', { scope: 'row' }, h('span', { 'aria-hidden': 'true' }, jogo.emoji + ' '), jogo.nome), h('td', null, j && j.r ? fmt.num(j.r) : '—'), h('td', null, j && j.ap ? fmt.pct(j.pg / j.ap * 100, 0) : '—'), h('td', null, P.rtpTexto(id)));
+  });
+  return h('table', { class: 'tab-jogos' }, h('caption', { class: 'so-leitor' }, 'Seu desempenho em cada barraca'), h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Barraca'), h('th', { scope: 'col' }, 'Rodadas'), h('th', { scope: 'col' }, 'Seu retorno'), h('th', { scope: 'col' }, 'Do jogo'))), h('tbody', null, lin));
+}
 
-        <div class="wallet-card">
-            <div class="wallet-header"><i class="fa-solid fa-shield-check"></i> Saldo Real Disponível</div>
-            <div class="wallet-balance" id="displaySaldo">R$ 0,00</div>
-            <div class="wallet-actions">
-                <a href="saldo.html" class="btn-action btn-dep"><i class="fa-solid fa-plus"></i> Depositar</a>
-                <a href="saque.html" class="btn-action btn-saq"><i class="fa-solid fa-paper-plane"></i> Sacar</a>
-            </div>
-        </div>
+/* ===== gráfico do saldo ===== */
+const COR_LINHA = '#7B5CFF', COR_PAPEL = '#FFF4DA';
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+const rotuloEixo = v => (Math.abs(v) >= 10000 ? fmt.num(v / 1000, v % 1000 ? 1 : 0) + ' mil' : fmt.num(v));
+function passoBom(alcance) { const alvo = Math.max(alcance, 1) / 3, mag = Math.pow(10, Math.floor(Math.log10(alvo))), f = alvo / mag; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag; }
+function secaoGrafico() {
+  const bruto = (S.serie || []).filter(Number.isFinite), serie = bruto.slice(-100), N = serie.length, base = Math.round(A.moedasIniciais * 100);
+  const sec = h('section', { class: 'secao' }, h('h2', null, 'Seu saldo, rodada a rodada'));
+  if (N < 2) { sec.append(h('div', { class: 'bilhete vazio-grafico' }, h('p', null, 'O gráfico aparece depois da sua segunda rodada. Ele mostra como o seu saldo sobe e desce.'), h('a', { class: 'btn btn--verde', href: 'index.html' }, 'Escolher uma barraca'))); return sec; }
+  const caixa = h('div', { class: 'grafico-caixa' }), tip = h('div', { class: 'tip', hidden: true, role: 'presentation' });
+  const rol = serie.map(v => v / 100), baseM = base / 100;
+  const quedaTotal = serie[N - 1] - serie[0];
+  const resumo = `Saldo nas últimas ${N} jogadas: de ${fmt.num(rol[0])} para ${fmt.num(rol[N - 1])} moedas, mínimo ${fmt.num(Math.min(...rol))}, máximo ${fmt.num(Math.max(...rol))}.`;
+  let idx = N - 1, svg = null;
+  const largura = () => Math.max(260, Math.round(caixa.clientWidth || 340));
+  function desenhar() {
+    const W = largura(), H = Math.max(160, Math.min(230, Math.round(W * 0.52))), ml = 46, mr = 16, mt = 18, mb = 28, pw = W - ml - mr, ph = H - mt - mb;
+    const mn = Math.min(...rol, baseM), mx = Math.max(...rol, baseM), passo = Math.max(1, passoBom(mx - mn));
+    let lo = Math.floor(mn / passo) * passo, hi = Math.ceil(mx / passo) * passo; if (hi === lo) hi = lo + passo;
+    const X = i => ml + (N === 1 ? 0 : i / (N - 1) * pw), Y = v => mt + (1 - (v - lo) / (hi - lo)) * ph;
+    const novo = sv('svg', { class: 'grafico', viewBox: `0 0 ${W} ${H}`, width: W, height: H, 'aria-hidden': 'true', focusable: 'false' });
+    for (let t = lo; t <= hi + passo / 1000; t += passo) {
+      novo.append(sv('line', { x1: ml, x2: W - mr, y1: Y(t), y2: Y(t), stroke: '#12153824', 'stroke-width': 1 }));
+      const tx = sv('text', { x: ml - 8, y: Y(t) + 4, 'text-anchor': 'end', class: 'eixo' }); tx.textContent = rotuloEixo(Math.round(t * 100) / 100); novo.append(tx);
+    }
+    const yBase = mt + ph;
+    let d = ''; rol.forEach((v, i) => { d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); });
+    novo.append(sv('path', { d: `${d}L${X(N - 1).toFixed(1)} ${yBase}L${X(0).toFixed(1)} ${yBase}Z`, fill: COR_LINHA, 'fill-opacity': 0.1 }));
+    /* linha de referência: o saldo com que você começou */
+    novo.append(sv('line', { x1: ml, x2: W - mr, y1: Y(baseM), y2: Y(baseM), stroke: '#4A4E78', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+    const noFim = Math.abs(rol[N - 1] - baseM) < Math.abs(rol[0] - baseM), rb = sv('text', { x: noFim ? ml + 4 : W - mr, y: Y(baseM) - 6, 'text-anchor': noFim ? 'start' : 'end', class: 'eixo ref' });
+    rb.textContent = `Saldo inicial: ${fmt.num(baseM)}`; novo.append(rb);
+    novo.append(sv('path', { d, fill: 'none', stroke: COR_LINHA, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    const fimX = X(N - 1), fimY = Y(rol[N - 1]);
+    novo.append(sv('circle', { cx: fimX, cy: fimY, r: 5, fill: COR_LINHA, stroke: COR_PAPEL, 'stroke-width': 2 }));
+    const el = sv('text', { x: fimX - 9, y: fimY + (fimY - mt < 22 ? 18 : -10), 'text-anchor': 'end', class: 'eixo valor' }); el.textContent = fmt.num(rol[N - 1]); novo.append(el);
+    const xe = sv('text', { x: ml, y: H - 7, class: 'eixo' }); xe.textContent = `há ${N - 1} rodadas`; novo.append(xe);
+    const xd = sv('text', { x: W - mr, y: H - 7, 'text-anchor': 'end', class: 'eixo' }); xd.textContent = 'agora'; novo.append(xd);
+    /* camada de leitura: cruz + ponto que seguem o dedo ou o mouse */
+    const cruz = sv('line', { class: 'cruz', y1: mt, y2: yBase, stroke: '#121538', 'stroke-opacity': 0.4, 'stroke-width': 1, visibility: 'hidden' });
+    const ponto = sv('circle', { class: 'ponto', r: 5, fill: COR_LINHA, stroke: COR_PAPEL, 'stroke-width': 2, visibility: 'hidden' });
+    novo.append(cruz, ponto);
+    const mostrar = i => {
+      idx = Math.max(0, Math.min(N - 1, i));
+      cruz.setAttribute('x1', X(idx)); cruz.setAttribute('x2', X(idx)); cruz.setAttribute('visibility', 'visible');
+      ponto.setAttribute('cx', X(idx)); ponto.setAttribute('cy', Y(rol[idx])); ponto.setAttribute('visibility', 'visible');
+      const atras = N - 1 - idx, dif = idx ? rol[idx] - rol[idx - 1] : 0;
+      tip.replaceChildren(h('b', null, fmt.num(rol[idx]) + ' moedas'), h('span', null, (atras === 0 ? 'agora' : `há ${atras} ${atras === 1 ? 'rodada' : 'rodadas'}`) + (idx ? ` · ${dif >= 0 ? '+' : '−'}${fmt.num(Math.abs(dif))}` : '')));
+      tip.hidden = false;
+      const lg = caixa.clientWidth, tw = tip.offsetWidth, px = Math.max(tw / 2 + 2, Math.min(lg - tw / 2 - 2, X(idx)));
+      const emBaixo = Y(rol[idx]) - 14 - tip.offsetHeight < 0;
+      tip.classList.toggle('abaixo', emBaixo); tip.style.left = px + 'px'; tip.style.top = (emBaixo ? Y(rol[idx]) + 14 : Y(rol[idx]) - 12) + 'px';
+    };
+    const esconder = () => { cruz.setAttribute('visibility', 'hidden'); ponto.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    const acha = e => { const r = novo.getBoundingClientRect(), x = (e.clientX - r.left) * (W / r.width); return Math.round((x - ml) / pw * (N - 1)); };
+    const alvo = sv('rect', { x: ml - 6, y: 0, width: pw + 12, height: H, fill: 'transparent' });
+    alvo.addEventListener('pointerdown', e => mostrar(acha(e)));
+    alvo.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) mostrar(acha(e)); });
+    alvo.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') esconder(); });
+    novo.append(alvo);
+    novo._mostrar = mostrar; novo._esconder = esconder;
+    if (svg) svg.replaceWith(novo); else caixa.prepend(novo);
+    svg = novo; tip.hidden = true;
+  }
+  caixa.append(tip);
+  caixa.setAttribute('tabindex', '0'); caixa.setAttribute('role', 'group'); caixa.setAttribute('aria-label', resumo + ' Use as setas para ler cada ponto.');
+  caixa.addEventListener('keydown', e => {
+    const k = e.key, m = { ArrowLeft: idx - 1, ArrowRight: idx + 1, Home: 0, End: N - 1 }[k]; if (m === undefined) return;
+    e.preventDefault(); if (svg) svg._mostrar(tip.hidden && k.startsWith('Arrow') ? N - 1 : m);
+  });
+  caixa.addEventListener('blur', () => { if (svg) svg._esconder(); });
+  const linhas = serie.map((v, i) => { const atras = N - 1 - i; return h('tr', null, h('th', { scope: 'row' }, atras === 0 ? 'agora' : `há ${atras} ${atras === 1 ? 'rodada' : 'rodadas'}`), h('td', null, fmt.moedas(v))); }).reverse();
+  const tabela = h('details', { class: 'tabela-detalhes' }, h('summary', null, 'Ver os números do gráfico'), h('div', { class: 'rolagem' }, h('table', null, h('caption', { class: 'so-leitor' }, 'Saldo depois de cada jogada, da mais recente para a mais antiga'), h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Quando'), h('th', { scope: 'col' }, 'Saldo (moedas)'))), h('tbody', null, linhas))));
+  sec.append(h('div', { class: 'bilhete' }, h('p', { class: 'dica' }, `Cada ponto é o seu saldo depois de uma rodada ou de uma recarga grátis. ${quedaTotal >= 0 ? 'Neste trecho você subiu' : 'Neste trecho você desceu'} ${fmt.num(Math.abs(quedaTotal) / 100)} moedas.`), caixa, tabela));
+  desenhar();
+  if (window.ResizeObserver) { let ult = largura(), t = 0; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { const l = largura(); if (Math.abs(l - ult) > 4) { ult = l; desenhar(); } }, 120); }).observe(caixa); }
+  return sec;
+}
 
-        <!-- PAINEL DE BÔNUS SUPREMO (APENAS PARA NOVOS USUÁRIOS) -->
-        <div class="bonus-panel" id="panelBonusSupremo">
-            <div class="bonus-title"><i class="fa-solid fa-bolt"></i> Bônus de Novo Usuário</div>
-            <div class="bonus-desc">Ative o Bônus Supremo de 100% e dobre o valor do seu primeiro depósito instantaneamente! Sujeito a meta de apostas (Rollover).</div>
-            
-            <div class="bonus-buttons">
-                <button class="btn-bonus-action btn-bonus-activate" id="btnToggleBonus" onclick="toggleMissao(0, 0, '100porcento')">
-                    ATIVAR BÔNUS
-                </button>
-                <a href="saldo.html" class="btn-bonus-action btn-bonus-deposit" id="linkIrDeposito" style="display: none;">
-                    DEPOSITAR AGORA
-                </a>
-            </div>
-        </div>
+/* ===== ajustes ===== */
+function linhaInterruptor(titulo, sub, ligado, aoMudar) {
+  const bt = h('button', { type: 'button', role: 'switch', 'aria-pressed': String(ligado), 'aria-label': titulo, onclick: () => { const v = bt.getAttribute('aria-pressed') !== 'true'; bt.setAttribute('aria-pressed', String(v)); aoMudar(v); } });
+  return h('div', { class: 'interruptor' }, h('div', null, h('b', null, titulo), h('small', null, sub)), bt);
+}
+function secaoAjustes() {
+  const lemb = [[0, 'Desligado'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hora']];
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Lembrete de tempo de jogo' }, lemb.map(([m, r]) => h('button', { type: 'button', 'aria-pressed': String((S.perfil.lembrete || 0) === m), onclick: () => { S.perfil.lembrete = m; salvar(); Som.tocar('clique'); seg.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(lemb[i][0] === m))); } }, r)));
+  return h('section', { class: 'secao' }, h('h2', null, 'Ajustes'), h('div', { class: 'bilhete ajustes' },
+    linhaInterruptor('Som', 'efeitos sonoros das barracas', !!S.perfil.som, v => { S.perfil.som = v; salvar(); P.atualizarSom(); if (v) Som.tocar('clique'); }),
+    linhaInterruptor('Vibração', 'só em celulares que permitem', !!S.perfil.vib, v => { S.perfil.vib = v; salvar(); if (v) Som.vibrar(30); }),
+    h('div', { class: 'ajuste-lembrete' }, h('b', null, 'Lembrete de pausa'), h('small', null, 'Um aviso depois de tanto tempo jogando seguido.'), seg),
+    P.instalado() ? null : h('button', { class: 'btn btn--mostarda btn--cheio', type: 'button', onclick: P.instalar }, h('span', { html: ic('baixar') }), 'Instalar no celular')));
+}
 
-        <div class="menu-list">
-            <a class="menu-item" onclick="abrirHistorico()">
-                <div class="menu-left">
-                    <div class="menu-icon" style="color: #3498db;"><i class="fa-solid fa-list-ul"></i></div>
-                    <span class="menu-text">Extrato e Transações</span>
-                </div>
-                <i class="fa-solid fa-chevron-right"></i>
-            </a>
+/* ===== backup ===== */
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e) { /* tenta o jeito antigo */ }
+  const ta = h('textarea', { readonly: true, 'aria-hidden': 'true', tabindex: '-1', style: { position: 'fixed', top: '-1000px', opacity: '0' } }); ta.value = texto; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); return ok;
+}
+function baixar(texto) {
+  const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }));
+  const a = h('a', { href: url, download: 'progresso-parque-sorte-certa.txt' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function restaurar() {
+  const area = h('textarea', { class: 'campo-codigo', rows: '5', placeholder: 'Cole aqui o código, que começa com PSC1.', 'aria-label': 'Código do backup', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off' });
+  const arq = h('input', { type: 'file', accept: '.txt,text/plain', 'aria-label': 'Ou escolha o arquivo do backup', onchange: async e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 400000) { erro.textContent = 'Esse arquivo é grande demais para ser um backup do parque.'; erro.hidden = false; return; } try { area.value = (await f.text()).trim(); erro.hidden = true; } catch (x) { erro.textContent = 'Não consegui ler o arquivo.'; erro.hidden = false; } } });
+  const erro = h('p', { class: 'campo-erro', role: 'alert', hidden: true });
+  UI.janela({ titulo: 'Restaurar progresso', corpo: h('div', { class: 'restaurar' }, h('p', null, 'Cole o código ou escolha o arquivo que você salvou. O progresso que está neste aparelho será trocado pelo do backup.'), area, h('label', { class: 'arquivo' }, h('span', null, 'Ou escolha o arquivo:'), arq), erro),
+    botoes: [{ rotulo: 'Cancelar', tipo: 'papel' }, { rotulo: 'Restaurar', tipo: 'verde', fechar: false, fn: j => {
+      let novo; try { novo = Backup.ler(area.value); } catch (e) { erro.textContent = e.message; erro.hidden = false; return; }
+      Backup.aplicar(novo); j.fechar(); UI.toast('Progresso restaurado.', 'ok'); setTimeout(() => location.reload(), 900);
+    } }] });
+}
+function secaoBackup() {
+  return h('section', { class: 'secao' }, h('h2', null, 'Guardar o progresso'), h('div', { class: 'bilhete backup' },
+    h('p', null, 'O parque não tem conta nem senha. Seu progresso fica salvo só neste aparelho e neste navegador. Se você limpar os dados do navegador, ele some. Para trocar de celular ou guardar uma cópia, use o código abaixo.'),
+    h('div', { class: 'backup-botoes' },
+      h('button', { class: 'btn btn--ceu', type: 'button', onclick: async () => { const ok = await copiar(Backup.gerar()); UI.toast(ok ? 'Código copiado. Cole num lugar seguro.' : 'Não consegui copiar. Use “Baixar arquivo”.', ok ? 'ok' : 'erro'); } }, h('span', { html: ic('copiar') }), 'Copiar código'),
+      h('button', { class: 'btn btn--papel', type: 'button', onclick: () => { baixar(Backup.gerar()); UI.toast('Arquivo baixado.', 'ok'); } }, h('span', { html: ic('baixar') }), 'Baixar arquivo'),
+      h('button', { class: 'btn btn--verde', type: 'button', onclick: restaurar }, 'Restaurar progresso')),
+    h('p', { class: 'dica' }, 'O código não é protegido contra edição. Como as moedas são só de brincadeira, isso não muda nada além da sua própria diversão.'),
+    h('button', { class: 'btn btn--tomate btn--pequeno apagar', type: 'button', onclick: async () => {
+      const sim = await UI.confirmar('Apagar todo o progresso?', 'Moedas, nível, conquistas e prateleira deste aparelho serão apagados e não dá para desfazer. Faça um backup antes se quiser guardar.', 'Apagar tudo', 'Cancelar');
+      if (!sim) return; Backup.zerar(); UI.toast('Progresso apagado. Você começa de novo.', 'ok'); setTimeout(() => location.reload(), 900);
+    } }, 'Apagar todo o progresso')));
+}
 
-            <a href="#" id="linkSuporte" target="_blank" class="menu-item">
-                <div class="menu-left">
-                    <div class="menu-icon" style="color: #25d366;"><i class="fa-brands fa-whatsapp"></i></div>
-                    <span class="menu-text">Suporte Financeiro</span>
-                </div>
-                <i class="fa-solid fa-chevron-right"></i>
-            </a>
+/* ===== página ===== */
+function tudo() {
+  const y = window.scrollY;
+  app.replaceChildren(h('h1', { class: 'so-leitor' }, 'Seu perfil'), carteirinha(), secaoAvatar(), h('section', { class: 'secao' }, h('h2', null, 'Suas estatísticas'), h('div', { class: 'bilhete' }, recibo()),
+    h('div', { class: 'bilhete tabela-bilhete' }, tabelaJogos(), h('p', { class: 'dica' }, 'Com poucas rodadas, o seu retorno varia muito para cima e para baixo. O retorno do jogo é a média de milhões de rodadas e é o que vale no longo prazo.'))),
+    secaoGrafico(), secaoTema(), secaoAjustes(), secaoBackup());
+  window.scrollTo(0, y); P.atualizarTopo(0);
+}
+P.on('externo', () => { S = P.estado(); tudo(); });
+tudo();
 
-            <a class="menu-item" onclick="abrirTermos()">
-                <div class="menu-left">
-                    <div class="menu-icon" style="color: var(--gold);"><i class="fa-solid fa-file-contract"></i></div>
-                    <span class="menu-text">Termos e Condições</span>
-                </div>
-                <i class="fa-solid fa-chevron-right"></i>
-            </a>
-
-            <a class="menu-item" onclick="sairDaConta()">
-                <div class="menu-left">
-                    <div class="menu-icon" style="color: #e74c3c;"><i class="fa-solid fa-power-off"></i></div>
-                    <span class="menu-text" style="color: #e74c3c;">Desconectar Conta</span>
-                </div>
-                <i class="fa-solid fa-chevron-right"></i>
-            </a>
-        </div>
-
-        <div class="app-version">SorteCerta V2.0.2 - Criptografia SSL 256-bit ativada.</div>
-    </div>
-
-    <nav class="bottom-nav">
-        <a href="index.html" class="nav-item">
-            <i class="fa-solid fa-gamepad"></i>
-            <span>Lobby</span>
-        </a>
-        <a href="perfil.html" class="nav-item active">
-            <i class="fa-solid fa-user-astronaut"></i>
-            <span>Conta</span>
-        </a>
-    </nav>
-
-    <!-- MODAL DE TERMOS -->
-    <div class="modal-overlay" id="modalTermos">
-        <div class="modal-content">
-            <div class="modal-title" style="color: #fff;"><i class="fa-solid fa-file-contract"></i> Políticas da Plataforma</div>
-            <div class="modal-body">
-                <p><strong>1. Funcionamento do Sistema (RTP):</strong> A SorteCerta utiliza algoritmos RNG com taxas de retorno (RTP) pré-configuradas. O sistema processa apostas e pagamentos de forma automatizada.</p><br>
-                <p><strong>2. Pagamentos e Transações:</strong> Todos os depósitos e saques são processados via PIX. O prazo de compensação é imediato para depósitos e até 24 horas para auditoria de saques.</p><br>
-                <p><strong>3. Regras de Integridade:</strong> É terminantemente proibido o uso de robôs. A casa reserva-se o direito de anular ganhos provenientes de comportamentos atípicos.</p><br>
-                <p><strong>4. Regras de Missões:</strong> Bônus ativados geram uma trava temporária de saque (Rollover) equivalente às apostas necessárias. Válido apenas para novos usuários na primeira transação.</p>
-            </div>
-            <button class="btn-close-modal" onclick="fecharModal('modalTermos')">Entendi e Concordo</button>
-        </div>
-    </div>
-
-    <!-- MODAL DE HISTÓRICO -->
-    <div class="modal-overlay" id="modalHistorico">
-        <div class="modal-content">
-            <div class="modal-title" style="color: #3498db;"><i class="fa-solid fa-clock-rotate-left"></i> Extrato de Conta</div>
-            <div class="modal-body" id="listaTransacoes">
-                <div style="text-align: center; color: #777; padding: 20px;">
-                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px;"></i>
-                    <p>Buscando histórico...</p>
-                </div>
-            </div>
-            <button class="btn-close-modal" onclick="fecharModal('modalHistorico')">Fechar Extrato</button>
-        </div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        // FIREBASE OFUSCADO
-        const _0x1a2b=["\x41\x49\x7a\x61\x53\x79\x42\x4f\x50\x37\x54\x66\x48\x6a\x41\x32\x6a\x6a\x77\x4a\x76\x57\x61\x62\x37\x32\x5a\x6b\x30\x6a\x66\x77\x35\x55\x39\x6f\x48\x69\x6f","\x68\x74\x74\x70\x73\x3a\x2f\x2f\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37\x2d\x64\x65\x66\x61\x75\x6c\x74\x2d\x72\x74\x64\x62\x2e\x66\x69\x72\x65\x62\x61\x73\x65\x69\x6f\x2e\x63\x6f\x6d","\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37"];
-        const app = initializeApp({ apiKey: _0x1a2b[0], databaseURL: _0x1a2b[1], projectId: _0x1a2b[2] });
-        const db = getDatabase(app);
-
-        const idDispositivo = localStorage.getItem('usuario_tracker_id');
-        document.getElementById('displayUserId').innerText = idDispositivo;
-        if(idDispositivo && idDispositivo.length >= 10 && !idDispositivo.includes('TIGER')) {
-            document.getElementById('displayUserName').innerText = "Membro Final " + idDispositivo.slice(-4);
-        }
-
-        const phoneDestination = "5583996469538";
-        document.getElementById('linkSuporte').href = `https://wa.me/${phoneDestination}?text=Olá,%20preciso%20falar%20com%20o%20financeiro.%20Meu%20ID%20é:%20${idDispositivo}`;
-
-        window.copiarID = function() {
-            navigator.clipboard.writeText(idDispositivo).then(() => {
-                const btn = document.getElementById('btnCopyIcon');
-                btn.innerHTML = '<i class="fa-solid fa-check"></i>';
-                btn.style.color = 'var(--green)';
-                setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i>'; btn.style.color = 'var(--text-muted)'; }, 2000);
-            });
-        }
-
-        let currentMissaoAtiva = null;
-
-        onValue(ref(db, 'usuarios/' + idDispositivo), (snapshot) => {
-            const dados = snapshot.val() || {};
-            document.getElementById('displaySaldo').innerText = "R$ " + parseFloat(dados.saldo || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-            
-            const panelBonus = document.getElementById('panelBonusSupremo');
-            const btnToggle = document.getElementById('btnToggleBonus');
-            const linkDep = document.getElementById('linkIrDeposito');
-
-            // REGRA SUPREMA: SE JÁ USOU BÔNUS, A ABA DESAPARECE PARA SEMPRE
-            if(dados.bonus_usado === true) {
-                if(panelBonus) panelBonus.style.display = 'none';
-            } else {
-                if(panelBonus) panelBonus.style.display = 'block';
-                currentMissaoAtiva = dados.missao_ativa || null;
-
-                // Troca o botão dependendo do status de ativação
-                if (currentMissaoAtiva && currentMissaoAtiva.tipo === '100porcento') {
-                    btnToggle.innerText = 'CANCELAR BÔNUS';
-                    btnToggle.classList.remove('btn-bonus-activate');
-                    btnToggle.classList.add('btn-bonus-cancel');
-                    linkDep.style.display = 'flex'; // Mostra botão de Depositar
-                } else {
-                    btnToggle.innerText = 'ATIVAR BÔNUS DE 100%';
-                    btnToggle.classList.remove('btn-bonus-cancel');
-                    btnToggle.classList.add('btn-bonus-activate');
-                    linkDep.style.display = 'none'; // Esconde botão de Depositar
-                }
-            }
-        });
-
-        // MODAIS
-        window.abrirModal = function(id) { document.getElementById(id).style.display = 'flex'; }
-        window.fecharModal = function(id) { document.getElementById(id).style.display = 'none'; }
-
-        // TOGGLE: ATIVA OU DESATIVA O BÔNUS 100%
-        window.toggleMissao = async function(deposito, bonus, tipo) {
-            try {
-                if (currentMissaoAtiva && currentMissaoAtiva.tipo === tipo) {
-                    // DESATIVAR
-                    await set(ref(db, 'usuarios/' + idDispositivo + '/missao_ativa'), null);
-                } else {
-                    // ATIVAR
-                    await set(ref(db, 'usuarios/' + idDispositivo + '/missao_ativa'), {
-                        tipo: tipo,
-                        deposito: deposito,
-                        bonus: bonus
-                    });
-                }
-            } catch (error) {
-                alert("Erro de conexão. Tente novamente.");
-            }
-        }
-
-        // EXTRATO
-        window.abrirHistorico = function() {
-            abrirModal('modalHistorico');
-            const containerLista = document.getElementById('listaTransacoes');
-            onValue(ref(db, 'usuarios/' + idDispositivo + '/transacoes'), (snapshot) => {
-                const transacoes = snapshot.val();
-                if (!transacoes) { containerLista.innerHTML = `<div style="text-align: center; color: #777; padding: 20px;"><p>Nenhuma transação registrada.</p></div>`; return; }
-                containerLista.innerHTML = '<div class="trans-list"></div>';
-                const listDiv = containerLista.querySelector('.trans-list');
-                const historicoArray = Object.values(transacoes).reverse();
-                historicoArray.forEach(t => {
-                    const isDep = (t.tipo === 'DEPÓSITO' || t.tipo === 'DEPOSITO');
-                    const iconClass = isDep ? 'icon-dep' : 'icon-saq';
-                    const valClass = isDep ? 'val-dep' : 'val-saq';
-                    const iconShape = isDep ? 'fa-arrow-down' : 'fa-arrow-up';
-                    const prefix = isDep ? '+' : '-';
-                    let valorFormatado = parseFloat(t.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                    listDiv.innerHTML += `
-                        <div class="trans-card">
-                            <div class="trans-info">
-                                <div class="trans-icon ${iconClass}"><i class="fa-solid ${iconShape}"></i></div>
-                                <div><div class="trans-type">${t.tipo}</div><div class="trans-date">Confirmado</div></div>
-                            </div>
-                            <div class="trans-val ${valClass}">${prefix} R$ ${valorFormatado}</div>
-                        </div>`;
-                });
-            });
-        }
-
-        window.sairDaConta = function() {
-            if(confirm("Encerrar sessão no dispositivo?")) { localStorage.removeItem('usuario_tracker_id'); window.location.href = 'login.html'; }
-        }
-    </script>
+})();
+</script>
 </body>
 </html>

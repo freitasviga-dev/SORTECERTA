@@ -1,687 +1,236 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR" data-tema="quermesse">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, s-maxage=0, post-check=0, pre-check=0">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <meta http-equiv="Clear-Site-Data" content="cache">
-    
-    <title>Mines VIP | SorteCerta Pro</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <style>
-        :root {
-            /* TEMA PREMIUM DARK INDIGO VIP 👑 */
-            --bg-top: #2a0a3a; 
-            --bg-bottom: #0a0210;
-            --panel-bg: #14051c;
-            --gold: #f1c40f; --gold-dark: #b8860b;
-            --red: #e74c3c; --red-dark: #c0392b;
-            --black: #1a1a1a; --black-light: #2c3e50;
-            --green: #00e676; --green-dark: #00b359;
-            --text-light: #ffffff;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: none; }
-        html { height: -webkit-fill-available; overscroll-behavior: none; }
-        
-        body { 
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 100%);
-            color: var(--text-light); display: flex; flex-direction: column; overflow: hidden;
-        }
-
-        .btn-3d { transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.15s ease; cursor: pointer; }
-        .btn-3d:active:not(.disabled) { transform: translateY(4px) !important; box-shadow: none !important; margin-top: 4px; border-bottom-width: 0px !important;}
-
-        /* HEADER VIP PADRONIZADO */
-        .header-bar { height: 50px; flex-shrink: 0; padding: 0 15px; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; padding-top: env(safe-area-inset-top); z-index: 100; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
-        .btn-back { color: #fff; font-size: 20px; padding: 5px; opacity: 0.8; }
-        .logo-text { font-size: 15px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.6); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-        .logo-text i { color: var(--gold); font-size: 13px; }
-        .btn-top { color: #fff; font-size: 18px; padding: 5px; opacity: 0.8; }
-
-        /* GAME AREA RESPONSIVA */
-        .game-area { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; width: 100%; max-width: 450px; margin: 0 auto; }
-        
-        .board-header { width: 100%; max-width: 380px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); }
-        
-        /* SELECT COM A SETINHA */
-        .select-wrapper { position: relative; display: inline-block; }
-        .select-wrapper::after { content: '\25BC'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #fff; font-size: 10px; pointer-events: none; }
-        .mines-select { background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.1); border-bottom: 3px solid #000; padding: 6px 28px 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; outline: none; appearance: none; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; }
-        
-        .next-multiplier { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #000; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 900; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4), inset 0 2px 2px rgba(255,255,255,0.4); transition: 0.3s; display: flex; align-items: center; gap: 5px; }
-
-        .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: min(100%, calc(100dvh - 280px)); background: rgba(0,0,0,0.4); padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); box-shadow: inset 0 10px 30px rgba(0,0,0,0.8), 0 10px 20px rgba(0,0,0,0.5); aspect-ratio: 1/1; flex-shrink: 1; }
-        
-        /* TILES 3D PROFUNDIDADE (Estilo Dark Indigo VIP) */
-        .tile { background: linear-gradient(180deg, #2b1145 0%, #150524 100%); border-radius: 10px; position: relative; box-shadow: inset 0 2px 2px rgba(255,255,255,0.1), inset 0 -4px 0 rgba(0,0,0,0.6), 0 5px 8px rgba(0,0,0,0.5); border-bottom: 4px solid #08020d; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.1s; }
-        .tile::after { content: ''; position: absolute; width: 12px; height: 12px; background: rgba(0,0,0,0.4); border-radius: 50%; box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); }
-        .tile:active:not(.opened) { transform: translateY(4px); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.4); border-bottom-width: 0px; }
-        
-        .tile.opened { background: #0a0210; box-shadow: inset 0 4px 15px rgba(0,0,0,0.9); transform: translateY(4px); border-bottom-width: 0px; cursor: default; }
-        .tile.opened::after { display: none; }
-        
-        .tile.gem { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .tile.gem::before { content: '👑'; font-size: min(6.5vw, 30px); filter: drop-shadow(0 0 20px rgba(241, 196, 15, 1)); } /* Brilho Maximo */
-        
-        .tile.bomb { background: radial-gradient(circle, var(--red), var(--red-dark)); box-shadow: inset 0 4px 10px rgba(0,0,0,0.8); animation: shake 0.4s ease-in-out; }
-        .tile.bomb::before { content: '💣'; font-size: min(6.5vw, 30px); filter: drop-shadow(0 0 15px rgba(0,0,0,0.8)); }
-        .tile.bomb-reveal { opacity: 0.6; background: #5c1818; box-shadow: inset 0 4px 10px rgba(0,0,0,0.8); transform: translateY(4px); border-bottom-width: 0px;}
-        .tile.bomb-reveal::before { content: '💣'; font-size: min(5.5vw, 24px); opacity: 0.9; filter: drop-shadow(0 0 5px rgba(0,0,0,0.8));}
-
-        /* PAINEL DE CONTROLE */
-        .controls-wrapper { flex-shrink: 0; width: 100%; background: var(--panel-bg); border-top: 2px solid #230833; padding: 10px 15px; display: flex; flex-direction: column; gap: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); position: relative; box-shadow: 0 -10px 30px rgba(0,0,0,0.5); }
-        .action-row { display: flex; gap: 10px; }
-        .btn-secondary { flex: 1; background: linear-gradient(180deg, #1c233a, #0a0e1c); color: #ccc; padding: 12px; border-radius: 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 4px 0 rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); border-bottom: none; }
-        .btn-secondary.auto-active { color: #000; background: linear-gradient(180deg, var(--gold), var(--gold-dark)); box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 0 #7a5805; border: none; }
-
-        .bet-input-row { display: flex; background: rgba(0,0,0,0.5); border-radius: 50px; padding: 4px; border: 1px solid rgba(255,255,255,0.05); align-items: center; justify-content: space-between; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); }
-        .bet-label { font-size: 11px; color: #888; font-weight: 800; padding-left: 15px; text-transform: uppercase; pointer-events: none; letter-spacing: 1px; }
-        .bet-display { font-size: 16px; font-weight: 900; color: #fff; text-align: center; flex: 1; cursor: pointer; padding: 4px 0; border-radius: 10px; transition: 0.2s; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .bet-display:active { background: rgba(255,255,255,0.1); }
-        .bet-adjust { background: linear-gradient(180deg, #3d1455, #1d072b); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 4px 0 #0d0214; cursor: pointer; transition: 0.1s; border-bottom: none;}
-        .bet-adjust:active { transform: translateY(4px); box-shadow: none; }
-
-        /* BOTÃO APOSTAR / SACAR (Estilo VIP) */
-        .bet-button { width: 100%; background: linear-gradient(180deg, var(--green), var(--green-dark)) !important; border: none; border-radius: 12px; padding: 15px; color: #000 !important; font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), 0 5px 0 #006633, 0 8px 15px rgba(0, 230, 118, 0.4) !important; display: flex; justify-content: center; align-items: center; gap: 10px; text-shadow: none !important; transition: all 0.1s; border-bottom: none;}
-        .bet-button:active:not(.disabled) { transform: translateY(5px); box-shadow: none !important; }
-        
-        .bet-button.playing { background: linear-gradient(180deg, #444, #222) !important; box-shadow: 0 5px 0 #111 !important; color: #aaa !important; pointer-events: none; border-bottom: none;}
-        .bet-button.cashout { background: linear-gradient(180deg, var(--gold), #d35400) !important; box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), 0 5px 0 #8a3a00, 0 8px 15px rgba(243, 156, 18, 0.4) !important; color: #fff !important; text-shadow: 0 2px 4px rgba(0,0,0,0.5) !important; border-bottom: none;}
-        .bet-button.disabled { background: linear-gradient(180deg, #444, #222) !important; box-shadow: 0 5px 0 #111 !important; color: #888 !important; pointer-events: none; border-bottom: none;}
-
-        .footer-info { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
-        .game-name { font-size: 10px; color: #888; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        /* PAINEL DE SALDO TOTALMENTE DOURADO VIP */
-        .balance-info { font-size: 16px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; background: #0c0c0c; padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-        .balance-info i { color: var(--gold); font-size: 16px; }
-
-        .auto-spin-menu { position: absolute; bottom: 135px; right: 15px; background: #0a0a0a; border: 1px solid var(--gold-dark); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; transform: translateY(20px); opacity: 0; pointer-events: none; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 50; width: 110px; }
-        .auto-spin-menu.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
-        .auto-btn-option { background: linear-gradient(180deg, #222, #111); border: 1px solid #333; color: #fff; padding: 8px 0; border-radius: 8px; font-weight: 900; text-align: center; cursor: pointer; font-size: 13px; text-transform: uppercase; box-shadow: 0 2px 0 #000; }
-        .auto-btn-option:active { background: linear-gradient(180deg, var(--gold), var(--gold-dark)); color: #000; box-shadow: none; transform: translateY(2px); border-color: transparent; }
-
-        /* POP-UP COMPACTO DE VITÓRIA (TEXTO ENCURTADO E ELEGANTE) */
-        .win-toast { position: fixed; top: calc(65px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -20px) scale(0.9); background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #000; padding: 12px 30px; border-radius: 30px; font-weight: 900; font-size: 18px; box-shadow: 0 15px 40px rgba(0, 230, 118, 0.5), inset 0 2px 5px rgba(255,255,255,0.5); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; display: flex; flex-direction: column; align-items: center; border: 2px solid #fff; }
-        .win-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-        .win-toast span { font-size: 10px; font-weight: 800; color: rgba(0,0,0,0.6); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 1px; }
-        .win-toast #winAmount { font-size: 20px; font-weight: 900; color: #000; letter-spacing: -0.5px; }
-
-        .system-toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #d32f2f; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 12px; font-weight: bold; pointer-events: none; opacity: 0; transition: 0.3s; z-index: 1000; border: 1px solid #ff5252; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-        .system-toast.show { opacity: 1; top: 90px; }
-
-        /* TELA INICIAL (DESBLOQUEIO DE ÁUDIO) */
-        #startScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050a14; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.3s ease; }
-        #startScreen h2 { color: var(--gold); text-transform: uppercase; font-weight: 900; letter-spacing: 1px; margin-bottom: 25px; font-size: 26px; text-shadow: 0 0 20px rgba(241,196,15,0.5); display: flex; align-items: center; gap: 10px; }
-        .btn-start { background: linear-gradient(180deg, var(--green), var(--green-dark)); color: #000; padding: 15px 40px; border-radius: 30px; font-weight: 900; text-transform: uppercase; box-shadow: inset 0 2px 2px rgba(255,255,255,0.5), 0 8px 20px rgba(0, 230, 118, 0.4); font-size: 14px; letter-spacing: 1px; }
-
-        @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-6px); } }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mines · Parque Sorte Certa</title>
+<meta name="description" content="Abra casas, junte gemas e retire antes de pisar numa mina.">
+<meta property="og:title" content="Parque Sorte Certa">
+<meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3FB8E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorte Certa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<link rel="preload" href="fonte-bitter-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="parque.css">
 </head>
 <body>
-
-    <div id="startScreen">
-        <h2><i class="fa-solid fa-crown"></i> MINES VIP</h2>
-        <div class="btn-start btn-3d">Jogar Agora</div>
-    </div>
-
-    <div class="header-bar">
-        <div class="btn-back btn-3d" id="btnBack"><i class="fa-solid fa-chevron-left"></i></div>
-        <div class="logo-text"><i class="fa-solid fa-crown"></i> MINES VIP</div>
-        <div class="top-actions">
-            <div class="btn-top btn-3d" id="btnAudio"><i class="fa-solid fa-volume-xmark"></i></div>
-        </div>
-    </div>
-
-    <div class="game-area">
-        <div class="board-header">
-            <div class="select-wrapper">
-                <select class="mines-select btn-3d" id="minesCount">
-                    <option value="1">Minas: 1</option>
-                    <option value="2">Minas: 2</option>
-                    <option value="3" selected>Minas: 3</option>
-                    <option value="4">Minas: 4</option>
-                    <option value="5">Minas: 5</option>
-                    <option value="10">Minas: 10</option>
-                    <option value="20">Minas: 20</option>
-                </select>
-            </div>
-            <div class="next-multiplier"><i class="fa-solid fa-bolt"></i> <span id="nextMultDisplay">1.00x</span></div>
-        </div>
-
-        <div class="mines-grid" id="grid"></div>
-    </div>
-
-    <div class="controls-wrapper">
-        <div class="action-row">
-            <div class="btn-secondary btn-3d" id="btnRandom" style="opacity: 0.5; pointer-events: none;"><i class="fa-solid fa-shuffle"></i> Aleatório</div>
-            <div class="btn-secondary btn-3d" id="btnAuto"><i class="fa-solid fa-rotate"></i> Auto Jogo</div>
-        </div>
-
-        <div class="bet-input-row">
-            <div class="bet-label">Aposta</div>
-            <button class="bet-adjust btn-3d" id="btnMinus"><i class="fa-solid fa-minus"></i></button>
-            <div class="bet-display" id="displayAposta" onclick="abrirInputAposta()">R$ 1,00</div>
-            <button class="bet-adjust btn-3d" id="btnPlus"><i class="fa-solid fa-plus"></i></button>
-        </div>
-
-        <button class="bet-button btn-3d" id="btnAction">
-            <i class="fa-solid fa-play"></i> APOSTAR
-        </button>
-
-        <div class="footer-info">
-            <div class="game-name">ORIGINAL <i class="fa-solid fa-crown" style="margin-left: 5px; opacity: 0.5; color: var(--gold);"></i></div>
-            <div class="balance-info">
-                <i class="fa-solid fa-wallet"></i>
-                <span id="displaySaldo">R$ 0,00</span>
-            </div>
-        </div>
-
-        <div class="auto-spin-menu" id="menuAuto">
-            <div style="color: var(--gold); font-size: 11px; font-weight: 900; text-align: center; margin-bottom: 5px; letter-spacing: 1px;">RODADAS</div>
-            <div class="auto-btn-option btn-3d" data-spins="10">10</div>
-            <div class="auto-btn-option btn-3d" data-spins="30">30</div>
-            <div class="auto-btn-option btn-3d" data-spins="50">50</div>
-            <div class="auto-btn-option btn-3d" data-spins="100">100</div>
-        </div>
-    </div>
-
-    <div class="win-toast" id="winToast">
-        <span>LUCRO TOTAL:</span>
-        <div id="winAmount">R$ 0,00</div>
-    </div>
-    
-    <div class="system-toast" id="toastMsg">Mensagem do Sistema</div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        // FIREBASE OFUSCADO
-        const _0x1a2b=["\x41\x49\x7a\x61\x53\x79\x42\x4f\x50\x37\x54\x66\x48\x6a\x41\x32\x6a\x6a\x77\x4a\x76\x57\x61\x62\x37\x32\x5a\x6b\x30\x6a\x66\x77\x35\x55\x39\x6f\x48\x69\x6f","\x68\x74\x74\x70\x73\x3a\x2f\x2f\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37\x2d\x64\x65\x66\x61\x75\x6c\x74\x2d\x72\x74\x64\x62\x2e\x66\x69\x72\x65\x62\x61\x73\x65\x69\x6f\x2e\x63\x6f\x6d","\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37"];
-        const app = initializeApp({ apiKey: _0x1a2b[0], databaseURL: _0x1a2b[1], projectId: _0x1a2b[2] });
-        const db = getDatabase(app);
-        
-        const idDispositivo = localStorage.getItem('usuario_tracker_id');
-        if (!idDispositivo) { window.location.href = 'login.html'; }
-
-        // VARIÁVEIS GLOBAIS E CÁLCULO DE RTP (PROPORÇÃO REAL)
-        const CONFIG_RTP = 0.95; // Retenção Segura
-        let bancaAtual = 0; let saldoRealAtual = 0; let caixaDaCasa = 0; let proporcaoRealNaMesa = 1.0;
-        let modoJogador = 'normal'; let audioLigado = false;
-        let isGaming = false;
-        let board = [];
-        let openedTiles = 0;
-        let currentMultiplier = 1.00;
-        let nextMultiplier = 1.00;
-        
-        let isAutoModeActive = false;
-        let girosAutoRestantes = 0;
-        let autoTimeoutId = null;
-        let clicksAutomáticos = 0;
-        const TARGET_CLICKS_AUTO = 3; 
-
-        const apostasPermitidas = [1.00, 2.00, 5.00, 10.00, 20.00, 50.00, 100.00, 200.00, 500.00];
-        let indexAposta = 0; let apostaAtual = apostasPermitidas[indexAposta];
-
-        // 🎵 MOTOR DE ÁUDIO NATIVO SINTETIZADO (Forçador Acoplado)
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-
-        function forceAudioResume() {
-            if (audioLigado && audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().then(() => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    gain.gain.value = 0;
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.01);
-                }).catch(() => {});
-            }
-        }
-
-        // Sensor Global Ultra Agressivo
-        ['click', 'touchstart', 'pointerdown'].forEach(evt => {
-            document.documentElement.addEventListener(evt, forceAudioResume, { capture: true, passive: true });
-        });
-
-        function iniciarAudio() {
-            if (!audioCtx) { audioCtx = new AudioContext(); }
-            forceAudioResume();
-        }
-
-        const tocarSom = (tipo) => {
-            if(!audioLigado || !audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
-            const t = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
-
-            if (tipo === 'sfxClick') {
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(600, t); osc.frequency.exponentialRampToValueAtTime(300, t + 0.05);
-                gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(0.2, t + 0.01); gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
-                osc.start(t); osc.stop(t + 0.05);
-            } else if (tipo === 'sfxGem') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(900, t); osc.frequency.setValueAtTime(1300, t + 0.08);
-                gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(0.3, t + 0.02); gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
-                osc.start(t); osc.stop(t + 0.3);
-            } else if (tipo === 'sfxBomb') {
-                osc.type = 'square'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(20, t + 0.4);
-                gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(0.4, t + 0.02); gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
-                osc.start(t); osc.stop(t + 0.4);
-            } else if (tipo === 'sfxWin') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, t); osc.frequency.setValueAtTime(659.25, t + 0.1); 
-                osc.frequency.setValueAtTime(783.99, t + 0.2); osc.frequency.setValueAtTime(1046.50, t + 0.3); 
-                gainNode.gain.setValueAtTime(0, t); gainNode.gain.linearRampToValueAtTime(0.3, t + 0.05); gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.6);
-                osc.start(t); osc.stop(t + 0.6);
-            }
-        };
-
-        function mostrarToast(msg) {
-            const toast = document.getElementById('toastMsg'); toast.innerText = msg; toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
-        // DESBLOQUEIO DE TELA + FULLSCREEN API
-        document.getElementById('startScreen').addEventListener('click', function() {
-            this.style.opacity = '0'; setTimeout(() => { this.style.display = 'none'; }, 300);
-            audioLigado = true;
-            document.getElementById('btnAudio').innerHTML = '<i class="fa-solid fa-volume-high"></i>';
-            document.getElementById('btnAudio').style.color = '#fff';
-
-            let docEl = document.documentElement;
-            if (docEl.requestFullscreen) docEl.requestFullscreen().catch(e => {});
-            
-            iniciarAudio(); tocarSom('sfxClick');
-        });
-
-        window.abrirInputAposta = function() {
-            if(isGaming || isAutoModeActive) return; iniciarAudio();
-            let novoValor = prompt("Digite o valor da aposta (Máx: R$ 500,00):", apostaAtual);
-            if(novoValor !== null) {
-                let parsed = parseFloat(novoValor.replace(',', '.'));
-                if(!isNaN(parsed) && parsed >= 0.10) {
-                    apostaAtual = Math.min(parsed, 500.00);
-                    document.getElementById('displayAposta').innerText = "R$ " + apostaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                    tocarSom('sfxClick');
-                } else { mostrarToast("Valor inválido."); }
-            }
-        };
-
-        function toggleAudio() {
-            iniciarAudio();
-            audioLigado = !audioLigado; 
-            const btn = document.getElementById('btnAudio');
-            if(audioLigado) { btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; btn.style.color = '#fff'; tocarSom('sfxClick'); } 
-            else { btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; btn.style.color = '#888'; }
-        }
-
-        // REEMBOLSO INTELIGENTE DE QUEDA DE NET / SAÍDA ABRUPTA
-        async function lidarComSaidaAbrupta() {
-            if (isGaming) {
-                isGaming = false;
-                
-                // Paga automaticamente onde ele parou (seja 0 minas ou 10 minas)
-                let valorRetorno = apostaAtual * currentMultiplier;
-                let valorRetornoReal = valorRetorno * proporcaoRealNaMesa;
-
-                bancaAtual += valorRetorno;
-                saldoRealAtual += valorRetornoReal;
-
-                // Salva no banco o saldo protegido
-                await update(ref(db, `usuarios/${idDispositivo}`), {
-                    saldo: parseFloat(bancaAtual.toFixed(2)),
-                    saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-                }); 
-                
-                // Desconta o prêmio real pago do caixa da casa
-                if(modoJogador !== 'admin' && modoJogador !== 'live') {
-                    get(ref(db, 'sistema/caixa_global')).then(snap => {
-                        let caixaAtual = parseFloat(snap.val() || 0);
-                        set(ref(db, 'sistema/caixa_global'), parseFloat((caixaAtual - valorRetornoReal).toFixed(2)));
-                    });
-                }
-            }
-        }
-
-        async function voltarParaLobby() {
-            tocarSom('sfxClick'); pararAutoJogo(); await lidarComSaidaAbrupta();
-            if (window.parent && window.parent !== window) { window.parent.postMessage("fecharIframe", "*"); } 
-            else { window.location.href = 'index.html'; }
-        }
-
-        document.getElementById('btnBack').addEventListener('click', voltarParaLobby);
-        document.getElementById('btnAudio').addEventListener('click', toggleAudio);
-        window.addEventListener('pagehide', function() { lidarComSaidaAbrupta(); pararAutoJogo(); });
-        document.addEventListener('visibilitychange', function() { 
-            if (document.hidden) { lidarComSaidaAbrupta(); pararAutoJogo(); }
-            else { forceAudioResume(); }
-        });
-
-        function updateSaldoDisplay(valor) { document.getElementById('displaySaldo').innerText = "R$ " + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
-
-        onValue(ref(db, 'usuarios/' + idDispositivo), (snapshot) => {
-            const dados = snapshot.val() || {}; 
-            if(!isGaming) {
-                bancaAtual = parseFloat(dados.saldo || 0); 
-                saldoRealAtual = parseFloat(dados.saldo_real !== undefined ? dados.saldo_real : bancaAtual);
-                modoJogador = dados.modo || 'normal';
-                updateSaldoDisplay(bancaAtual);
-            }
-        });
-        
-        onValue(ref(db, 'sistema/caixa_global'), (snapshot) => { caixaDaCasa = parseFloat(snapshot.val() || 0); });
-
-        function mudarAposta(direcao) {
-            if(isGaming || isAutoModeActive) return; iniciarAudio();
-            let novoIndex = indexAposta + direcao;
-            if(novoIndex >= 0 && novoIndex < apostasPermitidas.length) {
-                indexAposta = novoIndex; apostaAtual = apostasPermitidas[indexAposta];
-                document.getElementById('displayAposta').innerText = "R$ " + apostaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                tocarSom('sfxClick');
-            }
-        }
-        document.getElementById('btnMinus').addEventListener('click', () => mudarAposta(-1));
-        document.getElementById('btnPlus').addEventListener('click', () => mudarAposta(1));
-
-        // ------------------ SISTEMA AUTO JOGO ------------------ //
-        function toggleMenuAuto() {
-            if(isGaming || isAutoModeActive) { tocarSom('sfxClick'); pararAutoJogo(); return; }
-            iniciarAudio(); tocarSom('sfxClick'); document.getElementById('menuAuto').classList.toggle('show');
-        }
-
-        function iniciarAutoJogo(qtd) {
-            document.getElementById('menuAuto').classList.remove('show');
-            girosAutoRestantes = qtd; isAutoModeActive = true;
-            document.getElementById('btnAuto').classList.add('auto-active');
-            processarAutoJogo();
-        }
-
-        function pararAutoJogo() {
-            isAutoModeActive = false; girosAutoRestantes = 0; clicksAutomáticos = 0;
-            document.getElementById('btnAuto').classList.remove('auto-active');
-            document.getElementById('btnAuto').innerHTML = '<i class="fa-solid fa-rotate"></i> Auto Jogo';
-            clearTimeout(autoTimeoutId);
-            
-            if (!isGaming) {
-                const btn = document.getElementById('btnAction');
-                btn.classList.remove('disabled', 'cashout', 'playing');
-                btn.innerHTML = `<i class="fa-solid fa-play"></i> APOSTAR`;
-            }
-        }
-
-        function processarAutoJogo() {
-            if (!isAutoModeActive) return;
-            if (girosAutoRestantes <= 0) { pararAutoJogo(); return; }
-            document.getElementById('btnAuto').innerHTML = `<i class="fa-solid fa-rotate"></i> AUTO (${girosAutoRestantes})`;
-
-            if (!isGaming) {
-                if(bancaAtual < apostaAtual) { mostrarToast("Saldo insuficiente."); pararAutoJogo(); return; }
-                clicksAutomáticos = 0; 
-                const apostaIniciada = iniciarApostaBackend();
-                if (apostaIniciada) { autoTimeoutId = setTimeout(fazerJogadaAuto, 600); } else { pararAutoJogo(); }
-            }
-        }
-
-        function fazerJogadaAuto() {
-            if (!isGaming || !isAutoModeActive) return;
-            clickAleatorio();
-            clicksAutomáticos++;
-
-            if (isGaming) {
-                if (clicksAutomáticos >= TARGET_CLICKS_AUTO) {
-                    finalizarJogoComVitoria(); 
-                    girosAutoRestantes--;
-                    autoTimeoutId = setTimeout(processarAutoJogo, 1500);
-                } else { autoTimeoutId = setTimeout(fazerJogadaAuto, 800); }
-            } else {
-                girosAutoRestantes--;
-                autoTimeoutId = setTimeout(processarAutoJogo, 2500);
-            }
-        }
-
-        document.getElementById('btnAuto').addEventListener('click', toggleMenuAuto);
-        document.querySelectorAll('.auto-btn-option').forEach(btn => {
-            btn.addEventListener('click', function() { tocarSom('sfxClick'); iniciarAutoJogo(parseInt(this.dataset.spins)); });
-        });
-
-        // MATEMÁTICA RTP
-        function _0xMath(a, b) {
-            if(b === 0) return 1.00; let p = 1;
-            for(let i=0; i<b; i++) { p *= (25 - a - i) / (25 - i); }
-            return parseFloat((0.95 / p).toFixed(2)); // Retenção 5% base
-        }
-
-        function atualizarMultiplicadorPreview() {
-            if(isGaming) return;
-            const minas = parseInt(document.getElementById('minesCount').value);
-            document.getElementById('nextMultDisplay').innerText = _0xMath(minas, 1).toFixed(2) + "x";
-        }
-
-        function desenharGrade() {
-            const grid = document.getElementById('grid'); grid.innerHTML = '';
-            for(let i=0; i<25; i++) {
-                const tile = document.createElement('div');
-                tile.className = 'tile btn-3d'; tile.dataset.index = i;
-                tile.addEventListener('click', () => cliqueNoBloco(i));
-                grid.appendChild(tile);
-            }
-        }
-
-        function cliqueBotaoApostar() {
-            if(isAutoModeActive) return; 
-            iniciarAudio(); tocarSom('sfxClick');
-            if (isGaming) { 
-                if (openedTiles === 0) return; // TRAVA DE CLIQUE: Obriga jogar
-                finalizarJogoComVitoria(); 
-            } 
-            else { iniciarApostaBackend(); }
-        }
-        document.getElementById('btnAction').addEventListener('click', cliqueBotaoApostar);
-
-        function iniciarApostaBackend() {
-            if(bancaAtual < apostaAtual) { mostrarToast("Saldo insuficiente."); return false; }
-
-            // LÓGICA DE PROPORÇÃO REAL (Evita que o Bônus infle a casa)
-            proporcaoRealNaMesa = bancaAtual > 0 ? (saldoRealAtual / bancaAtual) : 1.0;
-            if(proporcaoRealNaMesa > 1.0) proporcaoRealNaMesa = 1.0;
-            let apostaReal = apostaAtual * proporcaoRealNaMesa;
-
-            isGaming = true; openedTiles = 0; currentMultiplier = 1.00;
-            document.getElementById('minesCount').disabled = true;
-            document.getElementById('btnMinus').style.opacity = '0.5';
-            document.getElementById('btnPlus').style.opacity = '0.5';
-
-            const btn = document.getElementById('btnAction');
-            btn.classList.remove('disabled', 'cashout'); 
-            
-            // BOTÃO NEUTRO - OBRIGA A CLICAR NO GRID ANTES DE SACAR
-            btn.classList.add('playing'); 
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> JOGANDO...`;
-
-            bancaAtual -= apostaAtual;
-            saldoRealAtual -= apostaReal;
-            updateSaldoDisplay(bancaAtual);
-
-            // FIREBASE COBRANÇA
-            update(ref(db, `usuarios/${idDispositivo}`), {
-                saldo: parseFloat(bancaAtual.toFixed(2)),
-                saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-            });
-
-            // INJETA APENAS O DINHEIRO REAL NO CAIXA GLOBAL
-            if (modoJogador !== 'admin' && modoJogador !== 'live') {
-                get(ref(db, 'usuarios/' + idDispositivo + '/rollover_atual')).then(snap => {
-                    set(ref(db, 'usuarios/' + idDispositivo + '/rollover_atual'), parseFloat((snap.val() || 0)) + apostaAtual);
-                });
-
-                get(ref(db, 'sistema/caixa_global')).then(snap => {
-                    let caixaAtual = parseFloat(snap.val() || 0);
-                    set(ref(db, 'sistema/caixa_global'), parseFloat((caixaAtual + apostaReal).toFixed(2)));
-                });
-            }
-
-            const minas = parseInt(document.getElementById('minesCount').value);
-            board = Array(25).fill(0);
-            let bombasPlantadas = 0;
-            while(bombasPlantadas < minas) {
-                let pos = Math.floor(Math.random() * 25);
-                if(board[pos] === 0) { board[pos] = 1; bombasPlantadas++; }
-            }
-
-            atualizarMultiplicadorPreview();
-            desenharGrade(); 
-            return true;
-        }
-
-        function cliqueNoBloco(index) {
-            if(!isGaming) return; iniciarAudio();
-            const tile = document.querySelector(`.tile[data-index='${index}']`);
-            if(tile.classList.contains('opened')) return; 
-
-            const minas = parseInt(document.getElementById('minesCount').value);
-            let isBomb = board[index] === 1;
-
-            // SISTEMA ANTI-QUEBRA (Olha a proporção de saldo real)
-            if(!isBomb && modoJogador !== 'admin' && modoJogador !== 'live') {
-                let futureMultiplier = _0xMath(minas, openedTiles + 1);
-                let potentialWin = apostaAtual * futureMultiplier;
-                let potentialWinReal = potentialWin * proporcaoRealNaMesa;
-
-                // Se a casa não tiver saldo *real* pra pagar, a bomba é forçada
-                if (potentialWinReal > caixaDaCasa) {
-                    let bombIndex = board.findIndex((v, i) => v === 1 && !document.querySelector(`.tile[data-index='${i}']`).classList.contains('opened'));
-                    if (bombIndex !== -1) {
-                        board[bombIndex] = 0;
-                        board[index] = 1;
-                        isBomb = true;
-                    }
-                }
-            }
-
-            tile.classList.add('opened');
-
-            if(isBomb) {
-                isGaming = false; tocarSom('sfxBomb');
-                tile.classList.add('bomb');
-                endGame(false);
-            } else {
-                tocarSom('sfxGem'); tile.classList.add('gem');
-                openedTiles++;
-
-                currentMultiplier = _0xMath(minas, openedTiles);
-                nextMultiplier = _0xMath(minas, openedTiles + 1);
-                
-                let valorSaque = (apostaAtual * currentMultiplier).toFixed(2);
-                
-                // LIBERA O BOTÃO DE SACAR AGORA QUE ELE ABRIU A PRIMEIRA MINA!
-                const btn = document.getElementById('btnAction');
-                btn.classList.remove('playing');
-                btn.classList.add('cashout');
-                btn.innerHTML = `<i class="fa-solid fa-hand-holding-dollar"></i> SACAR (R$ ${valorSaque.replace('.',',')})`;
-                
-                document.getElementById('nextMultDisplay').innerText = nextMultiplier.toFixed(2) + "x";
-
-                // QUANDO CHEGA NO LIMITE DE GEMAS, ELE SACA AUTOMATICO.
-                if(openedTiles === (25 - minas)) { finalizarJogoComVitoria(); }
-            }
-        }
-
-        function clickAleatorioUser() {
-            if(!isGaming || isAutoModeActive) { mostrarToast("Inicie uma aposta primeiro."); return; }
-            iniciarAudio(); tocarSom('sfxClick');
-            clickAleatorio();
-        }
-
-        function clickAleatorio() {
-            if(!isGaming) return;
-            const closedTiles = Array.from(document.querySelectorAll('.tile:not(.opened)'));
-            if(closedTiles.length > 0) {
-                const randomTile = closedTiles[Math.floor(Math.random() * closedTiles.length)];
-                cliqueNoBloco(parseInt(randomTile.dataset.index));
-            }
-        }
-        document.getElementById('btnRandom').addEventListener('click', clickAleatorioUser);
-
-        function endGame(won) {
-            document.getElementById('minesCount').disabled = false;
-            document.getElementById('btnMinus').style.opacity = '1';
-            document.getElementById('btnPlus').style.opacity = '1';
-            
-            const btn = document.getElementById('btnAction');
-            if(!isAutoModeActive) {
-                btn.classList.remove('cashout', 'playing', 'disabled');
-                btn.innerHTML = `<i class="fa-solid fa-play"></i> APOSTAR`;
-            } else { btn.classList.add('disabled'); }
-            
-            document.getElementById('nextMultDisplay').innerText = _0xMath(parseInt(document.getElementById('minesCount').value), 1).toFixed(2) + "x";
-
-            document.querySelectorAll('.tile').forEach(t => {
-                let idx = parseInt(t.dataset.index);
-                t.style.pointerEvents = 'none'; 
-                if(!t.classList.contains('opened') && board[idx] === 1) {
-                    t.classList.add('opened', 'bomb-reveal');
-                }
-            });
-
-            if (isAutoModeActive && !won) { setTimeout(() => { btn.classList.remove('disabled'); }, 1500); }
-        }
-
-        async function finalizarJogoComVitoria() {
-            isGaming = false;
-            let lucro = apostaAtual * currentMultiplier;
-            let lucroReal = lucro * proporcaoRealNaMesa; 
-            
-            bancaAtual += lucro;
-            saldoRealAtual += lucroReal;
-
-            // CHECK ROLLOVER (Dinheiro do bônus vira real se bater meta)
-            let snapshot = await get(ref(db, `usuarios/${idDispositivo}`));
-            let u = snapshot.val() || {};
-            let metaRo = parseFloat(u.rollover_meta || 0); let atualRo = parseFloat(u.rollover_atual || 0);
-            if (metaRo > 0 && atualRo >= metaRo) { saldoRealAtual = bancaAtual; }
-            
-            updateSaldoDisplay(bancaAtual);
-            await update(ref(db, `usuarios/${idDispositivo}`), {
-                saldo: parseFloat(bancaAtual.toFixed(2)),
-                saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-            });
-            
-            // DEDUZ O PRÊMIO REAL DO COFRE GLOBAL DA CASA
-            if (modoJogador !== 'admin' && modoJogador !== 'live') {
-                get(ref(db, 'sistema/caixa_global')).then(snap => {
-                    let caixaAtual = parseFloat(snap.val() || 0);
-                    set(ref(db, 'sistema/caixa_global'), parseFloat((caixaAtual - lucroReal).toFixed(2)));
-                });
-            }
-
-            tocarSom('sfxWin');
-
-            // PUXA O TOAST AGORA QUANDO SACAR!!
-            document.getElementById('winToast').classList.remove('show');
-            setTimeout(() => {
-                const toast = document.getElementById('winToast');
-                document.getElementById('winAmount').innerText = "R$ " + lucro.toLocaleString('pt-BR', {minimumFractionDigits: 2});
-                toast.classList.add('show');
-                setTimeout(() => toast.classList.remove('show'), 2000);
-            }, 50);
-
-            endGame(true);
-
-            const btn = document.getElementById('btnAction');
-            setTimeout(() => { if(isAutoModeActive) btn.classList.remove('disabled'); }, 1500);
-        }
-
-        desenharGrade();
-        atualizarMultiplicadorPreview();
-    </script>
+<main id="app"><noscript>Este parque precisa de JavaScript ligado no navegador para funcionar.</noscript></main>
+<script src="ajustes.js"></script>
+<script src="parque.js"></script>
+<script>
+(function () {
+'use strict';
+const P = window.Parque, { h, A, MAT, SORT, Eco, Prem, UI, Som, fmt, ic, pagar, rtpDe, esperar, $$ } = P;
+if (!P.iniciar({ jogo: 'mines' })) return;
+const S = P.estado(), app = document.getElementById('app');
+const RTP = rtpDe('mines');
+const DESAFIO = /[?&]desafio\b/.test(location.search);
+const OPCOES = [1, 2, 3, 4, 5, 10, 15, 20, 24];
+const FICHA = 1000, TETO = 2000; // desafio: ficha grátis de 10 moedas, prêmio máximo de 2.000
+const GEMA = '<svg class="peca" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24l9-12h18l9 12z" fill="#A8E0FF" stroke="#121538" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 24h36L32 54z" fill="#2E86F0" stroke="#121538" stroke-width="3.5" stroke-linejoin="round"/><path d="M23 12l5 12 4 30M41 12l-5 12-4 30M28 24l4-12 4 12" fill="none" stroke="#121538" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+const BOMBA = '<svg class="peca" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="39" r="19" fill="#1E2030" stroke="#121538" stroke-width="3.5"/><path d="M43 25l7-8" stroke="#121538" stroke-width="6" stroke-linecap="round"/><path d="M43 25l7-8" stroke="#FFF4DA" stroke-width="2.4" stroke-linecap="round"/><circle cx="53" cy="13" r="5.5" fill="#FFB81F" stroke="#121538" stroke-width="2.4"/><path d="M53 4v3M61 13h-3M58 7l-2 2" stroke="#FFB81F" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="23" cy="32" rx="5" ry="3.4" fill="#ffffff88" transform="rotate(-35 23 32)"/></svg>';
+
+let minas = 3, rodada = null, modoAuto = false, autoAtivo = false, autoGemas = 3, autoRodadas = 10;
+const mult = g => MAT.minesMult(rodada ? rodada.minas : minas, g, RTP);
+
+/* ----- palco ----- */
+const gemasEl = h('b'), multEl = h('b'), retEl = h('b');
+const status = h('p', { class: 'status', 'aria-live': 'polite' });
+const grade = h('div', { class: 'grade-mines', role: 'group', 'aria-label': 'Tabuleiro de 25 casas' });
+const casas = Array.from({ length: 25 }, (_, i) => {
+  const b = h('button', { class: 'casa', type: 'button', 'aria-label': `Casa ${i + 1}, fechada`, disabled: true, onclick: () => abrir(i) }, h('span', { class: 'casa-face casa-frente' }), h('span', { class: 'casa-face casa-verso' }));
+  grade.append(b); return b;
+});
+const escada = h('div', { class: 'tabela-mult', 'aria-label': 'Multiplicador por gema aberta' });
+const num = (rot, el) => h('div', { class: 'numero' }, h('small', null, rot), el);
+const palco = h('section', { class: 'palco placa', 'aria-label': 'Jogo' }, h('div', { class: 'numeros' }, num('Gemas', gemasEl), num('Multiplicador', multEl), num('Retirada', retEl)), grade, escada, status);
+
+/* ----- controles ----- */
+const controles = h('aside', { class: 'controles' });
+const aposta = DESAFIO ? null : UI.aposta(controles, { jogo: 'mines' });
+const segMinas = h('div', { class: 'seg', role: 'group', 'aria-label': 'Quantidade de minas' }, OPCOES.map(n => h('button', { type: 'button', 'data-n': n, 'aria-pressed': String(n === minas), onclick: () => { if (!travado()) { minas = n; Som.tocar('clique'); atualizar(); } } }, n)));
+const segModo = h('div', { class: 'seg seg--roxo', role: 'group', 'aria-label': 'Modo de jogo' }, [['Manual', false], ['Automático', true]].map(([t, v]) => h('button', { type: 'button', 'aria-pressed': String(v === modoAuto), 'data-v': String(v), onclick: () => { if (autoAtivo) return; modoAuto = v; atualizar(); } }, t)));
+const segAutoGemas = h('div', { class: 'seg seg--verde', role: 'group', 'aria-label': 'Gemas por rodada automática' }, [1, 2, 3, 5, 8].map(n => h('button', { type: 'button', 'data-n': n, 'aria-pressed': String(n === autoGemas), onclick: () => { if (!autoAtivo) { autoGemas = n; atualizar(); } } }, n)));
+const segAutoRod = h('div', { class: 'seg seg--verde', role: 'group', 'aria-label': 'Quantidade de rodadas automáticas' }, [5, 10, 25, 50].map(n => h('button', { type: 'button', 'data-n': n, 'aria-pressed': String(n === autoRodadas), onclick: () => { if (!autoAtivo) { autoRodadas = n; atualizar(); } } }, n)));
+const blocoAuto = h('div', { class: 'bloco-auto', hidden: true }, h('div', null, h('div', { class: 'rotulo-campo' }, 'Gemas por rodada', h('small', null, 'depois retira sozinho')), segAutoGemas), h('div', null, h('div', { class: 'rotulo-campo' }, 'Rodadas'), segAutoRod));
+const btnPrincipal = h('button', { class: 'btn btn--verde btn--grande btn--cheio', type: 'button', onclick: acaoPrincipal });
+const btnAleatoria = h('button', { class: 'btn btn--papel btn--cheio', type: 'button', onclick: () => aleatoria() }, 'Aleatória');
+const painelDesafio = h('div', { class: 'resultado-desafio', hidden: true });
+const bloco = h('section', { class: 'bilhete', 'aria-label': 'Opções da rodada' },
+  DESAFIO ? null : h('div', null, h('div', { class: 'rotulo-campo' }, 'Modo'), segModo),
+  DESAFIO ? null : h('div', null, h('div', { class: 'rotulo-campo' }, 'Minas', h('small', null, 'mais minas, prêmios maiores')), segMinas),
+  DESAFIO ? null : blocoAuto,
+  h('div', { class: 'acoes-jogo' }, btnPrincipal, btnAleatoria), painelDesafio);
+controles.append(bloco);
+const faixaDesafio = DESAFIO ? h('div', { class: 'faixa-desafio' }, h('span', { html: ic('estrela') }), h('span', null, `Desafio do Dia: o mesmo tabuleiro para todos, 3 minas, ficha grátis. Prêmio de até ${fmt.num(TETO)} moedas.`)) : null;
+if (faixaDesafio) app.append(faixaDesafio);
+app.append(h('div', { class: 'jogo-layout' }, palco, controles));
+P.barraSessao(app);
+
+const travado = () => !!(rodada && !rodada.fim) || autoAtivo;
+
+/* ----- regras ----- */
+function regras() {
+  const M = 3, linhas = [1, 2, 3, 5, 8, 12, 22].map(g => { const p = MAT.comb(25 - M, g) / MAT.comb(25, g); return [g, fmt.pct(p * 100, p < 0.01 ? 3 : 1), fmt.mult(MAT.minesMult(M, g, RTP))]; });
+  return `<div class="estrutura-regras"><p>O tabuleiro tem 25 casas. Algumas escondem minas e as outras escondem gemas. Cada gema aberta sobe o multiplicador. Retire quando quiser; se abrir uma mina, a aposta se perde.</p>
+  <h3>Como o prêmio é calculado</h3><p>O multiplicador de cada passo é o retorno do jogo (${fmt.pctT(RTP * 100)}) dividido pela chance de chegar até ali. Por isso, em média, o jogo devolve ${fmt.pctT(RTP * 100)} do que é apostado, qualquer que seja a sua estratégia.</p>
+  ${P.tabelaRegras(['Gemas abertas (3 minas)', 'Chance de chegar', 'Multiplicador'], linhas)}
+  <h3>Sorteio</h3><p>As minas são sorteadas com o gerador seguro do navegador quando a rodada começa e nunca mudam depois. O sorteio não olha o seu saldo nem as suas rodadas anteriores.</p>
+  <h3>Desafio do Dia</h3><p>Todo dia há um tabuleiro novo com 3 minas, igual para todos os jogadores. Você joga com uma ficha grátis, sem gastar moedas.</p></div>`;
+}
+P.jogoTopo(app, 'mines', { regras: regras() });
+
+/* ----- lógica ----- */
+function novaRodadaDesafio() {
+  const d = Prem.desafio(), t = Prem.desafioTabuleiro();
+  rodada = { desafio: true, id: null, ap: FICHA, minas: 3, tab: new Set(t.minas), abertas: d.abertas.slice(), fim: false };
+  minas = 3;
+}
+function comecar() {
+  if (travado()) return false;
+  const ap = aposta.valor();
+  const tab = SORT.mines(minas).map((m, i) => (m ? i : -1)).filter(i => i >= 0);
+  const id = Eco.apostar('mines', ap, { minas, tab, abertas: [] });
+  if (!id) return false;
+  rodada = { id, ap, minas, tab: new Set(tab), abertas: [], fim: false };
+  limpar(); status.textContent = 'Escolha uma casa.'; Som.tocar('clique');
+  atualizar(); return true;
+}
+function limpar() { casas.forEach((c, i) => { c.className = 'casa'; c.style.transitionDelay = ''; c.querySelector('.casa-verso').innerHTML = ''; c.setAttribute('aria-label', `Casa ${i + 1}, fechada`); }); }
+function marcar(i, tipo) {
+  const c = casas[i]; c.querySelector('.casa-verso').innerHTML = tipo === 'gema' ? GEMA : BOMBA;
+  c.classList.add('aberta'); if (tipo === 'mina') c.classList.add('mina');
+  c.setAttribute('aria-label', `Casa ${i + 1}: ${tipo}`);
+}
+function abrir(i) {
+  if (!rodada || rodada.fim || rodada.abertas.includes(i)) return;
+  if (rodada.tab.has(i)) { marcar(i, 'mina'); Som.tocar('bomba'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480); terminar(0, true); return; }
+  marcar(i, 'gema'); rodada.abertas.push(i); Som.tocar('gema', rodada.abertas.length); Som.vibrar(14);
+  if (rodada.desafio) { S.desafio.abertas = rodada.abertas.slice(); P.salvar(); } else Eco.info(rodada.id, { abertas: rodada.abertas.slice() });
+  if (rodada.abertas.length === 25 - rodada.minas) { retirar(); return; }
+  status.textContent = `Gema! A próxima paga ${fmt.mult(mult(rodada.abertas.length + 1))}.`;
+  atualizar();
+}
+function aleatoria() {
+  if (!rodada || rodada.fim) return;
+  const livres = casas.map((_, i) => i).filter(i => !rodada.abertas.includes(i) && !casas[i].classList.contains('mina'));
+  abrir(P.sorteia(livres));
+}
+function cancelar() { if (!rodada || rodada.fim || rodada.abertas.length || rodada.desafio) return; Eco.cancelar(rodada.id); rodada = null; limpar(); status.textContent = 'Aposta devolvida.'; atualizar(); }
+function retirar() {
+  if (!rodada || rodada.fim || !rodada.abertas.length) return;
+  const g = rodada.abertas.length, m = mult(g);
+  terminar(pagar(rodada.ap, m), false, m);
+}
+function revelarResto() {
+  let n = 0;
+  casas.forEach((c, i) => {
+    if (c.classList.contains('aberta')) return;
+    const mina = rodada.tab.has(i);
+    c.querySelector('.casa-verso').innerHTML = mina ? BOMBA : GEMA; c.style.transitionDelay = (n++ * 22) + 'ms';
+    c.classList.add('sobra'); c.setAttribute('aria-label', `Casa ${i + 1}: ${mina ? 'mina' : 'gema'} (não aberta)`);
+  });
+}
+function terminar(pg, perdeu, m) {
+  rodada.fim = true; rodada.perdeu = !!perdeu;
+  const g = rodada.abertas.length;
+  if (rodada.desafio) {
+    const premio = perdeu ? 0 : Math.min(TETO, Math.round(pg / 100));
+    Prem.concluirDesafio(g, perdeu ? 0 : m, premio);
+    revelarResto();
+    status.textContent = perdeu ? `Mina! Você abriu ${g} ${g === 1 ? 'gema' : 'gemas'} no desafio de hoje.` : `Você retirou ${fmt.num(premio)} moedas com ${g} gemas.`;
+    UI.carimbo(palco, perdeu ? 'Mina!' : '+' + fmt.num(premio), perdeu ? 'perda' : 'ganho', perdeu ? `${g} ${g === 1 ? 'gema' : 'gemas'}` : fmt.mult(m));
+    if (!perdeu) { Som.tocar('ganho'); UI.confete({ qtd: 60, moedas: true }); }
+    atualizar(); return;
+  }
+  Eco.decidir(rodada.id, pg, { gemas: g });
+  const res = Eco.encerrar(rodada.id);
+  revelarResto();
+  if (perdeu) { status.textContent = 'Mina! Você perdeu a aposta desta rodada.'; UI.carimbo(palco, '−' + fmt.moedas(res.ap), 'perda', 'Pisou numa mina'); }
+  else { status.textContent = `Você retirou ${fmt.moedas(pg)} moedas.`; UI.carimbo(palco, '+' + fmt.moedas(res.lucro), res.lucro > 0 ? 'ganho' : 'neutro', `${fmt.mult(m)} · ${g} ${g === 1 ? 'gema' : 'gemas'}`); }
+  UI.celebrar(res, palco);
+  atualizar();
+}
+function acaoPrincipal() {
+  if (modoAuto && !DESAFIO) { autoAtivo ? (autoAtivo = false, atualizar()) : iniciarAuto(); return; }
+  if (!rodada || rodada.fim) { comecar(); return; }
+  if (!rodada.abertas.length) cancelar(); else retirar();
+}
+async function iniciarAuto() {
+  autoAtivo = true; atualizar();
+  const alvo = Math.min(autoGemas, 25 - minas);
+  for (let r = 0; r < autoRodadas && autoAtivo; r++) {
+    if (!(rodada && !rodada.fim) && !comecar()) break;
+    status.textContent = `Automático: rodada ${r + 1} de ${autoRodadas}`;
+    while (autoAtivo && rodada && !rodada.fim && rodada.abertas.length < alvo) { await esperar(430); if (autoAtivo && rodada && !rodada.fim) aleatoria(); }
+    if (autoAtivo && rodada && !rodada.fim) { await esperar(350); retirar(); }
+    await esperar(1100);
+  }
+  autoAtivo = false; atualizar();
+}
+
+function atualizar() {
+  const r = rodada, ativa = !!(r && !r.fim), g = r ? r.abertas.length : 0, M = r ? r.minas : minas;
+  gemasEl.textContent = `${g} de ${25 - M}`;
+  if (r && r.perdeu) { multEl.textContent = '0×'; retEl.textContent = '0'; } else { multEl.textContent = g ? fmt.mult(mult(g)) : '1×'; retEl.textContent = g ? fmt.moedas(pagar(r.ap, mult(g))) : '—'; }
+  multEl.parentNode.classList.toggle('ruim', !!(r && r.perdeu)); multEl.parentNode.classList.toggle('bom', !!(r && r.fim && !r.perdeu && g));
+  casas.forEach((c, i) => { c.disabled = !ativa || autoAtivo || r.abertas.includes(i); });
+  if (aposta) aposta.travar(ativa || autoAtivo);
+  $$('[data-n]', segMinas).forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.n) === M)); b.disabled = ativa || autoAtivo; });
+  $$('button', segModo).forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.v === 'true') === modoAuto)); b.disabled = autoAtivo || ativa; });
+  $$('button', segAutoGemas).forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.n) === autoGemas)); b.disabled = autoAtivo; });
+  $$('button', segAutoRod).forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.n) === autoRodadas)); b.disabled = autoAtivo; });
+  blocoAuto.hidden = !modoAuto || DESAFIO;
+  escada.replaceChildren(...Array.from({ length: Math.min(25 - M, 16) }, (_, k) => k + 1).map(n => h('span', { class: n === g ? 'atual' : (n < g ? 'passou' : '') }, `${n}: ${fmt.mult(mult(n))}`)));
+  const at = escada.querySelector('.atual'); if (at) escada.scrollLeft = at.offsetLeft - escada.clientWidth / 2 + at.clientWidth / 2;
+  let rot, cls = 'verde', desab = false;
+  if (DESAFIO) {
+    if (Prem.desafio().feito || (r && r.fim)) { rot = 'Desafio concluído'; cls = 'papel'; desab = true; }
+    else if (g) { rot = `Retirar ${fmt.num(Math.min(TETO, Math.round(pagar(FICHA, mult(g)) / 100)))}`; cls = 'mostarda'; } else { rot = 'Abra uma casa para começar'; cls = 'papel'; desab = true; }
+  } else if (modoAuto) { rot = autoAtivo ? 'Parar o automático' : 'Iniciar automático'; cls = autoAtivo ? 'tomate' : 'verde'; }
+  else if (!ativa) { rot = `Apostar ${fmt.moedas(aposta.valor())}`; }
+  else if (!g) { rot = 'Cancelar e devolver a aposta'; cls = 'papel'; }
+  else { rot = `Retirar ${fmt.moedas(pagar(r.ap, mult(g)))}`; cls = 'mostarda'; }
+  btnPrincipal.textContent = rot; btnPrincipal.className = `btn btn--${cls} btn--grande btn--cheio`; btnPrincipal.disabled = desab;
+  btnAleatoria.hidden = !ativa || modoAuto && !DESAFIO; btnAleatoria.disabled = autoAtivo;
+}
+if (aposta) aposta.aoMudar(atualizar);
+
+/* ----- abertura da página ----- */
+if (DESAFIO) {
+  const d = Prem.desafio();
+  novaRodadaDesafio();
+  rodada.abertas.forEach(i => marcar(i, 'gema'));
+  if (d.feito) {
+    rodada.fim = true; rodada.abertas = d.abertas.slice(); rodada.abertas.forEach(i => marcar(i, 'gema')); revelarResto();
+    status.textContent = `Você já fez o desafio de hoje: ${d.gemas} ${d.gemas === 1 ? 'gema' : 'gemas'}${d.premio ? ' e ' + fmt.num(d.premio) + ' moedas' : ''}. Volte amanhã.`;
+  } else status.textContent = rodada.abertas.length ? 'Você tem um desafio em andamento. Continue de onde parou.' : 'Toque numa casa para começar. Se abrir uma mina, o desafio termina.';
+  atualizar();
+  const mostrar = () => {
+    const d2 = Prem.desafio(); if (!d2.feito) return;
+    painelDesafio.hidden = false; btnAleatoria.hidden = true;
+    painelDesafio.replaceChildren(h('b', null, d2.premio ? `+${fmt.num(d2.premio)} moedas` : 'Sem prêmio hoje'), h('p', null, `${d2.gemas} ${d2.gemas === 1 ? 'gema aberta' : 'gemas abertas'} no desafio de hoje.`),
+      h('button', { class: 'btn btn--verde btn--cheio', type: 'button', onclick: () => UI.compartilhar({ titulo: 'Desafio do Dia', texto: `Abri ${d2.gemas} ${d2.gemas === 1 ? 'gema' : 'gemas'} no Desafio do Dia do Parque Sorte Certa${d2.premio ? ' e levei ' + fmt.num(d2.premio) + ' moedas' : ''}. Consegue mais que eu?` }) }, 'Compartilhar o resultado'),
+      h('a', { class: 'btn btn--papel btn--cheio', href: 'index.html' }, 'Voltar ao parque'));
+  };
+  P.on('desafio', mostrar); mostrar();
+} else {
+  let pend = Eco.pendente('mines');
+  if (pend && pend.est === 'decidida') { Eco.encerrar(pend.id); pend = null; }
+  if (pend) {
+    rodada = { id: pend.id, ap: pend.ap, minas: pend.info.minas, tab: new Set(pend.info.tab), abertas: (pend.info.abertas || []).slice(), fim: false };
+    minas = rodada.minas; aposta.definir(pend.ap); rodada.abertas.forEach(i => marcar(i, 'gema'));
+    status.textContent = 'Sua rodada continua de onde parou. Escolha uma casa ou retire.';
+  } else status.textContent = 'Escolha a aposta e a quantidade de minas.';
+  atualizar();
+}
+
+})();
+</script>
 </body>
 </html>

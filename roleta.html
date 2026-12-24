@@ -1,635 +1,111 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR" data-tema="quermesse">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, s-maxage=0, post-check=0, pre-check=0">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <meta http-equiv="Clear-Site-Data" content="cache">
-    
-    <script>
-        (function() {
-            if ('caches' in window) { caches.keys().then(function(names) { for (let name of names) caches.delete(name); }); }
-            if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(registrations) { for (let registration of registrations) registration.unregister(); }); }
-        })();
-        window.addEventListener('pageshow', function(event) { if (event.persisted) { window.location.reload(true); } });
-    </script>
-    
-    <title>Roleta VIP | SorteCerta Pro</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            /* TEMA PREMIUM DARK INDIGO VIP 👑 */
-            --bg-top: #2a0a3a; 
-            --bg-bottom: #0a0210;
-            --panel-bg: #14051c;
-            --gold: #f1c40f; --gold-dark: #b8860b;
-            --red: #e74c3c; --red-dark: #c0392b;
-            --black: #1a1a1a; --black-light: #2c3e50;
-            --green: #00e676; --green-dark: #00b359;
-            --text-light: #ffffff;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; user-select: none; touch-action: manipulation; }
-        html { height: -webkit-fill-available; overscroll-behavior: none; }
-
-        body { 
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 100%);
-            color: var(--text-light); display: flex; flex-direction: column; overflow: hidden;
-        }
-
-        .btn-3d { transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.15s ease; cursor: pointer; }
-        .btn-3d:active:not(.disabled) { transform: translateY(4px) !important; box-shadow: none !important; margin-top: 4px; border-bottom-width: 0px !important; }
-
-        /* TELA INICIAL (DESBLOQUEIO DE ÁUDIO) */
-        #startScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #05020a; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.3s ease; }
-        #startScreen h2 { color: var(--gold); text-transform: uppercase; font-weight: 900; letter-spacing: 1px; margin-bottom: 25px; font-size: 26px; text-shadow: 0 0 20px rgba(241,196,15,0.5); display: flex; align-items: center; gap: 10px; }
-        .btn-start { background: linear-gradient(180deg, var(--green), var(--green-dark)); color: #000; padding: 15px 40px; border-radius: 30px; font-weight: 900; text-transform: uppercase; box-shadow: inset 0 2px 2px rgba(255,255,255,0.5), 0 8px 20px rgba(0, 230, 118, 0.4); font-size: 16px; letter-spacing: 1px; }
-
-        /* HEADER PADRONIZADO VIP */
-        .header-bar { height: 50px; flex-shrink: 0; padding: 0 15px; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; padding-top: env(safe-area-inset-top); z-index: 100; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
-        .btn-back { color: #fff; font-size: 20px; padding: 5px; opacity: 0.8; }
-        .logo-text { font-size: 16px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.6); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-        .logo-text i { color: var(--gold); font-size: 14px; }
-        .btn-top { color: #fff; font-size: 18px; padding: 5px; opacity: 0.8; }
-
-        /* ÁREA DE JOGO */
-        .game-area { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; width: 100%; max-width: 450px; margin: 0 auto; gap: 10px; position: relative; }
-
-        /* HISTÓRICO DE CORES */
-        .history-bar { width: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: rgba(0,0,0,0.25); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); align-items: center; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); }
-        .history-bar::-webkit-scrollbar { display: none; }
-        .history-label { font-size: 10px; color: rgba(255,255,255,0.6); font-weight: bold; text-transform: uppercase; margin-right: 5px; flex-shrink: 0; }
-        .history-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); box-shadow: 0 2px 5px rgba(0,0,0,0.5); flex-shrink: 0; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .history-dot.red { background: linear-gradient(135deg, var(--red), var(--red-dark)); }
-        .history-dot.black { background: linear-gradient(135deg, #444, #111); border-color: #777; }
-        .history-dot.green { background: linear-gradient(135deg, var(--green), var(--green-dark)); border-color: #fff; }
-
-        @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
-
-        /* ROLETA ARENA VISUAL LUXUOSA */
-        .roulette-arena { width: 100%; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.03); border-radius: 16px; padding: 25px 0; display: flex; flex-direction: column; align-items: center; position: relative; box-shadow: inset 0 5px 20px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.4); overflow: hidden; }
-        .wheel-container { position: relative; width: 240px; height: 240px; }
-        .wheel { width: 100%; height: 100%; border-radius: 50%; border: 8px solid #0f0f0f; box-shadow: 0 10px 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.8); transition: transform 4s cubic-bezier(0.15, 0.85, 0.15, 1); position: relative; }
-        .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; background: radial-gradient(circle, #f1c40f, #b8860b); border-radius: 50%; border: 5px solid #111; z-index: 5; box-shadow: 0 0 20px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.5); }
-        .marker { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid #fff; z-index: 10; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.9)); }
-
-        .on-screen-msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5); background: rgba(0,0,0,0.95); padding: 20px; border-radius: 16px; border: 2px solid var(--gold); color: #fff; font-weight: 900; text-align: center; z-index: 20; opacity: 0; pointer-events: none; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); width: 85%; box-shadow: 0 15px 40px rgba(0,0,0,0.9); }
-        .on-screen-msg.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-        /* CONTROLES E SELEÇÃO COM EFEITO DE PROFUNDIDADE */
-        .controls-wrapper { flex-shrink: 0; width: 100%; background: var(--panel-bg); border-top: 2px solid #230833; padding: 10px 15px; display: flex; flex-direction: column; gap: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); position: relative; box-shadow: 0 -10px 30px rgba(0,0,0,0.5); }
-        
-        .action-row { display: flex; gap: 10px; }
-        .btn-choice { flex: 1; padding: 12px; border-radius: 10px; font-size: 11px; font-weight: 900; text-transform: uppercase; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; 
-            box-shadow: inset 0 2px 2px rgba(255,255,255,0.15), inset 0 -4px 0 rgba(0,0,0,0.4), 0 5px 8px rgba(0,0,0,0.5); 
-            border-bottom: 4px solid rgba(0,0,0,0.5); border-top: 2px solid transparent; opacity: 0.6; transition: all 0.2s; position: relative; }
-        .btn-choice span { font-size: 9px; opacity: 0.8; font-weight: bold; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 10px; }
-        .btn-choice.red { background: linear-gradient(180deg, #e74c3c, #961d12); color: #fff; }
-        .btn-choice.green { background: linear-gradient(180deg, #00e676, #008040); color: #000; flex: 0.8; }
-        .btn-choice.black { background: linear-gradient(180deg, #444, #111); color: #fff; }
-        .btn-choice.active { opacity: 1; border-top-color: #fff; transform: scale(1.03); box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.4), 0 0 20px rgba(241, 196, 15, 0.4); }
-
-        /* FICHAS DE APOSTA 3D (CHIP STACKS VIP) */
-        .chip-stack { 
-            position: absolute; top: -15px; right: -10px; 
-            background: repeating-conic-gradient(#fff 0 15deg, var(--gold) 15deg 30deg); 
-            width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold-dark); 
-            box-shadow: 0 5px 10px rgba(0,0,0,0.8), inset 0 0 5px rgba(255,255,255,0.8); 
-            display: none; align-items: center; justify-content: center; z-index: 5; 
-        }
-        .chip-inner { background: #fff; color: #000; font-size: 11px; font-weight: 900; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--gold-dark); box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
-
-        .bet-input-row { display: flex; background: rgba(0,0,0,0.5); border-radius: 50px; padding: 4px; border: 1px solid rgba(255,255,255,0.05); align-items: center; justify-content: space-between; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); }
-        .bet-label { font-size: 10px; color: #888; font-weight: 800; padding-left: 15px; text-transform: uppercase; pointer-events: none; letter-spacing: 1px; }
-        .bet-display { font-size: 15px; font-weight: 900; color: #fff; text-align: center; flex: 1; cursor: pointer; padding: 4px 0; border-radius: 10px; transition: 0.2s; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .bet-display:active { background: rgba(255,255,255,0.1); }
-        .bet-adjust { background: linear-gradient(180deg, #1c3a76, #0d214a); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 14px; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 4px 0 #071229; cursor: pointer; transition: 0.1s; border-bottom: none; }
-        .bet-adjust:active { transform: translateY(4px); box-shadow: none; }
-
-        /* BOTÕES DE AÇÃO: APOSTAR E GIRAR */
-        .roll-actions { display: flex; gap: 8px; }
-        .btn-clear { background: linear-gradient(180deg, #555, #222); border: none; color: #fff; padding: 0 20px; border-radius: 12px; font-weight: bold; font-size: 16px; box-shadow: inset 0 2px 2px rgba(255,255,255,0.2), 0 5px 0 #111; cursor: pointer; border-bottom: none; }
-        
-        .bet-button { flex: 1; border: none; border-radius: 12px; padding: 15px 5px; color: #fff; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
-        .btn-apostar { background: linear-gradient(180deg, #3498db, #2980b9); box-shadow: inset 0 2px 2px rgba(255,255,255,0.3), 0 5px 0 #154360, 0 8px 15px rgba(52, 152, 219, 0.4); border-bottom: none; }
-        .btn-girar { background: linear-gradient(180deg, #00e676, #00b359); box-shadow: inset 0 2px 2px rgba(255,255,255,0.4), 0 5px 0 #006633, 0 8px 15px rgba(0, 230, 118, 0.4); color: #000; border-bottom: none; }
-        
-        .bet-button.disabled, .btn-clear.disabled { background: linear-gradient(180deg, #444, #222) !important; box-shadow: 0 5px 0 #111 !important; color: #888 !important; pointer-events: none; }
-
-        .footer-info { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
-        .game-name { font-size: 10px; color: #888; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        /* PAINEL DE SALDO TOTALMENTE DOURADO VIP */
-        .balance-info { font-size: 16px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; background: #0c0c0c; padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-        .balance-info i { color: var(--gold); font-size: 16px; }
-
-        /* POP-UP COMPACTO DE VITÓRIA (TEXTO ENCURTADO E ELEGANTE) */
-        .win-toast { position: fixed; top: 80px; left: 50%; transform: translate(-50%, -20px) scale(0.9); background: linear-gradient(135deg, #00e676, #00b359); color: #000; padding: 12px 30px; border-radius: 30px; border: 2px solid #fff; box-shadow: 0 15px 40px rgba(0, 230, 118, 0.5), inset 0 2px 5px rgba(255,255,255,0.5); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; display: flex; flex-direction: column; align-items: center; }
-        .win-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-        .win-toast span { font-size: 10px; font-weight: 800; color: rgba(0,0,0,0.6); text-transform: uppercase; margin-bottom: 2px; letter-spacing: 1px; }
-        .win-toast #winAmount { font-size: 18px; font-weight: 900; color: #000; }
-
-        .system-toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #d32f2f; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 12px; font-weight: bold; pointer-events: none; opacity: 0; transition: 0.3s; z-index: 1000; border: 1px solid #ff5252; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-        .system-toast.show { opacity: 1; top: 90px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roleta Imperial · Parque Sorte Certa</title>
+<meta name="description" content="Vermelho, preto ou verde: gire a roleta.">
+<meta property="og:title" content="Parque Sorte Certa">
+<meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3FB8E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorte Certa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<link rel="preload" href="fonte-bitter-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="parque.css">
 </head>
 <body>
-
-    <div id="startScreen">
-        <h2><i class="fa-solid fa-dharmachakra"></i> ROLETA VIP</h2>
-        <div class="btn-start btn-3d">Jogar Agora</div>
-    </div>
-
-    <div class="header-bar">
-        <div class="btn-back btn-3d" id="btnBack"><i class="fa-solid fa-chevron-left"></i></div>
-        <div class="logo-text"><i class="fa-solid fa-dharmachakra" style="color: var(--gold);"></i> ROLETA VIP</div>
-        <div class="top-actions">
-            <div class="btn-top btn-3d" id="btnAudio"><i class="fa-solid fa-volume-xmark"></i></div>
-        </div>
-    </div>
-
-    <div class="game-area">
-        <div class="win-toast" id="winToast">
-            <span>LUCRO TOTAL:</span>
-            <div id="winAmount">R$ 0,00</div>
-        </div>
-
-        <div class="history-bar" id="historyBar">
-            <span class="history-label"><i class="fa-solid fa-clock-rotate-left"></i> Últimos:</span>
-        </div>
-
-        <div class="roulette-arena">
-            <div class="wheel-container">
-                <div class="marker"></div>
-                <div class="wheel" id="wheel"></div>
-                <div class="wheel-center"></div>
-            </div>
-            
-            <div class="on-screen-msg" id="msgPanel">
-                <div class="msg-title" id="msgTitle">RESULTADO</div>
-                <div class="msg-value" id="msgValue">R$ 0,00</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="controls-wrapper">
-        <div class="action-row">
-            <div class="btn-choice red btn-3d active" id="btn-red" data-color="red">
-                VERMELHO <span>2x</span>
-                <div class="chip-stack" id="stack-red"><div class="chip-inner" id="val-red">10</div></div>
-            </div>
-            <div class="btn-choice green btn-3d" id="btn-green" data-color="green">
-                ZERO <span>14x</span>
-                <div class="chip-stack" id="stack-green"><div class="chip-inner" id="val-green">10</div></div>
-            </div>
-            <div class="btn-choice black btn-3d" id="btn-black" data-color="black">
-                PRETO <span>2x</span>
-                <div class="chip-stack" id="stack-black"><div class="chip-inner" id="val-black">10</div></div>
-            </div>
-        </div>
-
-        <div class="bet-input-row">
-            <div class="bet-label">Aposta</div>
-            <button class="bet-adjust btn-3d" id="btnMinus"><i class="fa-solid fa-minus"></i></button>
-            <div class="bet-display" id="displayAposta">R$ 1,00</div>
-            <button class="bet-adjust btn-3d" id="btnPlus"><i class="fa-solid fa-plus"></i></button>
-        </div>
-
-        <div class="roll-actions">
-            <button class="btn-clear btn-3d" id="btnClear"><i class="fa-solid fa-trash"></i></button>
-            <button class="bet-button btn-apostar btn-3d" id="btnPlaceBet">
-                <i class="fa-solid fa-plus"></i> APOSTAR
-            </button>
-            <button class="bet-button btn-girar btn-3d" id="btnSpin">
-                <i class="fa-solid fa-rotate-right"></i> GIRAR
-            </button>
-        </div>
-
-        <div class="footer-info">
-            <div class="game-name">ORIGINAL <i class="fa-solid fa-dharmachakra" style="margin-left: 5px; opacity: 0.5; color: var(--gold);"></i></div>
-            <div class="balance-info">
-                <i class="fa-solid fa-wallet"></i>
-                <span id="displaySaldo">R$ 0,00</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="system-toast" id="toastMsg">Mensagem do Sistema</div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        const _0x1a2b=["\x41\x49\x7a\x61\x53\x79\x42\x4f\x50\x37\x54\x66\x48\x6a\x41\x32\x6a\x6a\x77\x4a\x76\x57\x61\x62\x37\x32\x5a\x6b\x30\x6a\x66\x77\x35\x55\x39\x6f\x48\x69\x6f","\x68\x74\x74\x70\x73\x3a\x2f\x2f\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37\x2d\x64\x65\x66\x61\x75\x6c\x74\x2d\x72\x74\x64\x62\x2e\x66\x69\x72\x65\x62\x61\x73\x65\x69\x6f\x2e\x63\x6f\x6d","\x73\x6f\x72\x74\x65\x63\x65\x72\x74\x61\x2d\x37\x35\x62\x37\x37"];
-        const app = initializeApp({ apiKey: _0x1a2b[0], databaseURL: _0x1a2b[1], projectId: _0x1a2b[2] });
-        const db = getDatabase(app);
-
-        const idDispositivo = localStorage.getItem('usuario_tracker_id');
-        if (!idDispositivo) { window.location.href = 'login.html'; }
-
-        // VARIÁVEIS GLOBAIS E CONTROLE DE RTP
-        const CONFIG_RTP = 0.95; 
-        let bancaAtual = 0.00;
-        let saldoRealAtual = 0.00; 
-        let proporcaoRealNaMesa = 1.0;
-        let caixaDaCasa = 0.00;
-        let modoJogo = "normal";
-
-        let audioLigado = false;
-        let isSpinning = false;
-        let currentRotation = 0;
-        let selectedColor = 'red';
-        let bets = { red: 0, green: 0, black: 0 };
-        
-        const MAX_HISTORY = 15; 
-        let resultHistory = [];
-        
-        for (let i = 0; i < MAX_HISTORY; i++) {
-            let rand = Math.random();
-            if (rand < 0.05) resultHistory.push('green');
-            else if (rand < 0.525) resultHistory.push('red');
-            else resultHistory.push('black');
-        }
-
-        const apostasPermitidas = [1.00, 2.00, 5.00, 10.00, 20.00, 50.00, 100.00, 200.00, 500.00];
-        let indexAposta = 0; let apostaAtual = apostasPermitidas[indexAposta];
-
-        const startScreen = document.getElementById('startScreen');
-        const btnAudio = document.getElementById('btnAudio');
-        const wheelElement = document.getElementById('wheel');
-        const msgPanel = document.getElementById('msgPanel');
-
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-
-        // ACORDADOR DE ÁUDIO FORÇADO PARA CELULAR
-        function forceAudioResume() {
-            if (audioLigado && audioCtx) {
-                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
-                    audioCtx.resume().then(() => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        gain.gain.value = 0;
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start();
-                        osc.stop(audioCtx.currentTime + 0.01);
-                    }).catch(() => {});
-                }
-            }
-        }
-        
-        // Sensor Global de Toque para Acordar o Áudio (Se o navegador mutar ao minimizar)
-        ['click', 'touchstart', 'touchend', 'mousedown', 'keydown'].forEach(evt => {
-            window.addEventListener(evt, forceAudioResume, { capture: true, passive: true });
-        });
-
-        function iniciarAudio() {
-            if (!audioCtx) { audioCtx = new AudioContext(); }
-            forceAudioResume();
-        }
-
-        const tocarSom = (tipo) => {
-            if (!audioLigado || !audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
-            
-            const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
-
-            if (tipo === 'sfxClick') {
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(600, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
-                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-            } else if (tipo === 'sfxTick') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.03);
-                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.03);
-            } else if (tipo === 'sfxWin') {
-                osc.type = 'square'; osc.frequency.setValueAtTime(400, audioCtx.currentTime); osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1); osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.2); 
-                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-            } else if (tipo === 'sfxLose') {
-                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.5);
-                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-            }
-        };
-
-        function mostrarToast(msg) {
-            const t = document.getElementById('toastMsg'); t.innerText = msg; t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 3000);
-        }
-
-        const numSegments = 15; const degPerSegment = 360 / numSegments;
-        function drawWheel() {
-            let gradientStr = 'conic-gradient(';
-            for(let i=0; i<numSegments; i++) {
-                let color = i === 0 ? 'var(--green)' : (i % 2 !== 0 ? 'var(--red)' : 'var(--black)');
-                gradientStr += `${color} ${i * degPerSegment}deg ${(i + 1) * degPerSegment}deg${i < numSegments - 1 ? ', ' : ''}`;
-            }
-            wheelElement.style.background = gradientStr + ')';
-        }
-        drawWheel();
-
-        function updateHistoryBar() {
-            const bar = document.getElementById('historyBar');
-            bar.innerHTML = '<span class="history-label"><i class="fa-solid fa-clock-rotate-left"></i> Últimos:</span>';
-            resultHistory.forEach(color => { bar.innerHTML += `<div class="history-dot ${color}"></div>`; });
-        }
-        updateHistoryBar();
-
-        startScreen.addEventListener('click', function() {
-            this.style.opacity = '0'; setTimeout(() => { this.style.display = 'none'; }, 300);
-            audioLigado = true; btnAudio.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; btnAudio.style.color = '#fff';
-            let docEl = document.documentElement;
-            if (docEl.requestFullscreen) { docEl.requestFullscreen().catch(e => {}); }
-            iniciarAudio(); tocarSom('sfxClick');
-        });
-
-        // O JOGO REEMBOLSA APENAS SE A ROLETA NÃO FOI GIRADA.
-        async function lidarComSaidaAbrupta() {
-            if (!isSpinning) {
-                let totalMesa = bets.red + bets.green + bets.black;
-                if (totalMesa > 0) {
-                    bancaAtual += totalMesa;
-                    saldoRealAtual += (totalMesa * proporcaoRealNaMesa);
-                    
-                    await update(ref(db, `usuarios/${idDispositivo}`), {
-                        saldo: parseFloat(bancaAtual.toFixed(2)),
-                        saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-                    });
-                    bets = { red: 0, green: 0, black: 0 };
-                }
-            }
-        }
-
-        document.getElementById('btnBack').addEventListener('click', async () => {
-            iniciarAudio(); tocarSom('sfxClick'); await lidarComSaidaAbrupta();
-            if (window.parent && window.parent !== window) { window.parent.postMessage("fecharIframe", "*"); } 
-            else { window.location.href = 'index.html'; }
-        });
-        
-        window.addEventListener('pagehide', lidarComSaidaAbrupta);
-
-        btnAudio.addEventListener('click', () => {
-            iniciarAudio(); audioLigado = !audioLigado; 
-            if(audioLigado) { btnAudio.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; btnAudio.style.color = '#fff'; tocarSom('sfxClick'); } 
-            else { btnAudio.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; btnAudio.style.color = '#888'; }
-        });
-
-        document.querySelectorAll('.btn-choice').forEach(btn => {
-            btn.addEventListener('click', function() {
-                if(isSpinning) return; iniciarAudio(); tocarSom('sfxClick');
-                selectedColor = this.dataset.color;
-                document.querySelectorAll('.btn-choice').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-
-        document.getElementById('displayAposta').addEventListener('click', () => {
-            if(isSpinning) return; iniciarAudio();
-            let novoValor = prompt("Digite o valor da aposta (Máx: R$ 500,00):", apostaAtual);
-            if(novoValor !== null) {
-                let parsed = parseFloat(novoValor.replace(',', '.'));
-                if(!isNaN(parsed) && parsed >= 0.10) {
-                    apostaAtual = Math.min(parsed, 500.00);
-                    document.getElementById('displayAposta').innerText = "R$ " + apostaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                    tocarSom('sfxClick');
-                } else { mostrarToast("Valor inválido."); }
-            }
-        });
-
-        function mudarAposta(direcao) {
-            if(isSpinning) return; iniciarAudio(); tocarSom('sfxClick');
-            let novoIndex = indexAposta + direcao;
-            if(novoIndex >= 0 && novoIndex < apostasPermitidas.length) {
-                indexAposta = novoIndex; apostaAtual = apostasPermitidas[indexAposta];
-                document.getElementById('displayAposta').innerText = "R$ " + apostaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-            }
-        }
-        document.getElementById('btnMinus').addEventListener('click', () => mudarAposta(-1));
-        document.getElementById('btnPlus').addEventListener('click', () => mudarAposta(1));
-
-        onValue(ref(db, 'usuarios/' + idDispositivo), (snapshot) => {
-            const dados = snapshot.val() || {};
-            // Ignora atualizações do Firebase durante o giro para não dar "spoiler" de saldo
-            if (!isSpinning) {
-                bancaAtual = parseFloat(dados.saldo || 0);
-                saldoRealAtual = parseFloat(dados.saldo_real !== undefined ? dados.saldo_real : bancaAtual);
-                document.getElementById('displaySaldo').innerText = "R$ " + bancaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                modoJogo = String(dados.modo || "normal").toLowerCase();
-            }
-        });
-
-        onValue(ref(db, 'sistema/caixa_global'), (snapshot) => { caixaDaCasa = parseFloat(snapshot.val() || 0); });
-
-        function updateBetTable() {
-            ['red', 'green', 'black'].forEach(color => {
-                const stack = document.getElementById(`stack-${color}`);
-                const valInner = document.getElementById(`val-${color}`);
-                if(bets[color] > 0) { 
-                    stack.style.display = 'flex'; 
-                    valInner.innerText = bets[color] >= 1000 ? (bets[color]/1000).toFixed(1) + 'k' : bets[color]; 
-                } else { stack.style.display = 'none'; }
-            });
-        }
-
-        // LÓGICA DE APOSTA: DESCONTA NO ATO E CALCULA O REAL
-        document.getElementById('btnPlaceBet').addEventListener('click', async () => {
-            if (isSpinning) return; iniciarAudio();
-            
-            if (apostaAtual > bancaAtual) { mostrarToast("Saldo insuficiente para esta aposta."); return; }
-            if (bets[selectedColor] + apostaAtual > 500) { mostrarToast("O limite de aposta por cor é R$ 500,00!"); return; }
-
-            proporcaoRealNaMesa = bancaAtual > 0 ? (saldoRealAtual / bancaAtual) : 1.0;
-            if(proporcaoRealNaMesa > 1.0) proporcaoRealNaMesa = 1.0;
-
-            bets[selectedColor] += apostaAtual;
-            
-            bancaAtual -= apostaAtual;
-            saldoRealAtual -= (apostaAtual * proporcaoRealNaMesa);
-            
-            await update(ref(db, `usuarios/${idDispositivo}`), {
-                saldo: parseFloat(bancaAtual.toFixed(2)),
-                saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-            });
-            
-            tocarSom('sfxClick');
-            document.getElementById('displaySaldo').innerText = "R$ " + bancaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-            updateBetTable();
-        });
-
-        // LÓGICA DE LIMPEZA: REEMBOLSA NO ATO
-        document.getElementById('btnClear').addEventListener('click', async () => {
-            if (isSpinning) return; iniciarAudio(); tocarSom('sfxClick');
-            
-            let totalMesa = bets.red + bets.green + bets.black;
-            if (totalMesa > 0) {
-                bancaAtual += totalMesa;
-                saldoRealAtual += (totalMesa * proporcaoRealNaMesa);
-                
-                await update(ref(db, `usuarios/${idDispositivo}`), {
-                    saldo: parseFloat(bancaAtual.toFixed(2)),
-                    saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-                });
-                
-                bets = { red: 0, green: 0, black: 0 };
-                document.getElementById('displaySaldo').innerText = "R$ " + bancaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                updateBetTable();
-            }
-        });
-
-        document.getElementById('btnSpin').addEventListener('click', async () => {
-            if (isSpinning) return; iniciarAudio(); tocarSom('sfxClick');
-
-            let totalBet = bets.red + bets.green + bets.black;
-            let apostaRealTodaMesa = totalBet * proporcaoRealNaMesa;
-
-            if (totalBet === 0) { mostrarToast("Coloque uma aposta na mesa antes de girar!"); return; }
-
-            isSpinning = true;
-            document.getElementById('btnPlaceBet').classList.add('disabled');
-            document.getElementById('btnSpin').classList.add('disabled');
-            document.getElementById('btnClear').classList.add('disabled');
-            document.getElementById('btnMinus').style.opacity = '0.5';
-            document.getElementById('btnPlus').style.opacity = '0.5';
-            msgPanel.classList.remove('show');
-
-            let targetColor = determineRiggedOutcome(totalBet);
-
-            // PAGAMENTO INSTANTÂNEO NO BANCO ANTES DA ROLETA TERMINAR (BLINDA CONTRA FUGA)
-            let isWin = false; let winAmount = 0;
-            if (targetColor === 'red' && bets.red > 0) { winAmount = bets.red * 2; isWin = true; }
-            else if (targetColor === 'black' && bets.black > 0) { winAmount = bets.black * 2; isWin = true; }
-            else if (targetColor === 'green' && bets.green > 0) { winAmount = bets.green * 14; isWin = true; }
-
-            if (isWin) {
-                let winReal = winAmount * proporcaoRealNaMesa;
-                bancaAtual += winAmount;
-                saldoRealAtual += winReal;
-
-                let snapU = await get(ref(db, `usuarios/${idDispositivo}`));
-                let u = snapU.val() || {};
-                let metaRo = parseFloat(u.rollover_meta || 0);
-                let atualRo = parseFloat(u.rollover_atual || 0);
-                
-                if (metaRo > 0 && atualRo >= metaRo) {
-                    saldoRealAtual = bancaAtual; 
-                }
-
-                await update(ref(db, `usuarios/${idDispositivo}`), {
-                    saldo: parseFloat(bancaAtual.toFixed(2)),
-                    saldo_real: parseFloat(saldoRealAtual.toFixed(2))
-                });
-
-                if (modoJogo !== 'admin' && modoJogo !== 'live') {
-                    get(ref(db, 'sistema/caixa_global')).then(async snap => {
-                        let dbCaixa = parseFloat(snap.val() || 0);
-                        // Abate do caixa global APENAS o valor ganho, o valor apostado já foi inserido.
-                        await set(ref(db, 'sistema/caixa_global'), parseFloat((dbCaixa - winReal).toFixed(2)));
-                    });
-                }
-            }
-
-            if (modoJogo !== 'admin' && modoJogo !== 'live') {
-                await set(ref(db, 'sistema/caixa_global'), parseFloat((caixaDaCasa + apostaRealTodaMesa).toFixed(2)));
-                get(ref(db, 'usuarios/' + idDispositivo + '/rollover_atual')).then(snap => {
-                    set(ref(db, 'usuarios/' + idDispositivo + '/rollover_atual'), parseFloat((snap.val() || 0)) + totalBet);
-                });
-            }
-
-            let targetIndex = 0;
-            if(targetColor === 'red') { const reds = [1, 3, 5, 7, 9, 11, 13]; targetIndex = reds[Math.floor(Math.random() * reds.length)]; } 
-            else if(targetColor === 'black') { const blacks = [2, 4, 6, 8, 10, 12, 14]; targetIndex = blacks[Math.floor(Math.random() * blacks.length)]; }
-
-            const baseStopAngle = 360 - (targetIndex * degPerSegment) - (degPerSegment / 2);
-            const extraSpins = 360 * 5; 
-            const randomOffset = (Math.random() * 16) - 8; 
-
-            currentRotation += extraSpins + baseStopAngle - (currentRotation % 360) + randomOffset;
-
-            let lastSegment = -1;
-            function trackRotation() {
-                if (!isSpinning) return;
-                const style = window.getComputedStyle(wheelElement);
-                const matrix = new DOMMatrix(style.transform);
-                let angle = Math.atan2(matrix.b, matrix.a) * (180 / Math.PI);
-                if (angle < 0) angle += 360;
-                let currentSegment = Math.floor(angle / degPerSegment);
-                if (currentSegment !== lastSegment) { tocarSom('sfxTick'); lastSegment = currentSegment; }
-                requestAnimationFrame(trackRotation);
-            }
-
-            setTimeout(() => {
-                requestAnimationFrame(trackRotation);
-                wheelElement.style.transform = `rotate(${currentRotation}deg)`;
-            }, 50);
-
-            setTimeout(() => { isSpinning = false; processPayoutUI(targetColor, isWin, winAmount); }, 4200);
-        });
-
-        function determineRiggedOutcome(totalBet) {
-            let pR = bets.red * 2; let pB = bets.black * 2; let pG = bets.green * 14;
-
-            if (modoJogo === 'admin' || modoJogo === 'live') {
-                if (pG > 0) return 'green'; if (pR > pB) return 'red'; if (pB > pR) return 'black';
-                return Math.random() > 0.5 ? 'red' : 'black';
-            }
-
-            let availableFunds = caixaDaCasa * CONFIG_RTP;
-            let roll = Math.random();
-            let color = 'red';
-            if (roll > 0.475 && roll <= 0.95) color = 'black'; else if (roll > 0.95) color = 'green';
-
-            let payoutTotal = color === 'red' ? pR : (color === 'black' ? pB : pG);
-            let payoutReal = payoutTotal * proporcaoRealNaMesa;
-
-            if (payoutReal > availableFunds) { return getWorstOutcome(pR, pB, pG); }
-            return color;
-        }
-
-        function getWorstOutcome(pR, pB, pG) {
-            if (pR === 0 && pB === 0) return Math.random() > 0.5 ? 'red' : 'black';
-            if (pR === 0) return 'red'; if (pB === 0) return 'black'; if (pG === 0) return 'green';
-            if (pR <= pB && pR <= pG) return 'red'; if (pB <= pR && pB <= pG) return 'black'; return 'green';
-        }
-
-        // AGORA PROCESSA APENAS A INTERFACE, POIS O BANCO DE DADOS JÁ FOI ATUALIZADO
-        async function processPayoutUI(color, isWin, winAmount) {
-            resultHistory.unshift(color);
-            if(resultHistory.length > MAX_HISTORY) resultHistory.pop();
-            updateHistoryBar();
-
-            if (isWin) {
-                tocarSom('sfxWin');
-                document.getElementById('winAmount').innerText = "R$ " + winAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2});
-                document.getElementById('winToast').classList.add('show');
-                setTimeout(() => document.getElementById('winToast').classList.remove('show'), 2500);
-            } else {
-                tocarSom('sfxLose');
-                document.getElementById('msgTitle').innerText = "NÃO FOI DESTA VEZ";
-                document.getElementById('msgValue').innerText = "Tente Novamente";
-                msgPanel.style.borderColor = "var(--red)";
-                document.getElementById('msgValue').style.color = "var(--red)";
-                msgPanel.classList.add('show');
-                setTimeout(() => msgPanel.classList.remove('show'), 2500);
-            }
-
-            bets = { red: 0, green: 0, black: 0 };
-            document.getElementById('displaySaldo').innerText = "R$ " + bancaAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-            updateBetTable();
-
-            document.getElementById('btnPlaceBet').classList.remove('disabled');
-            document.getElementById('btnSpin').classList.remove('disabled');
-            document.getElementById('btnClear').classList.remove('disabled');
-            document.getElementById('btnMinus').style.opacity = '1';
-            document.getElementById('btnPlus').style.opacity = '1';
-        }
-    </script>
+<main id="app"><noscript>Este parque precisa de JavaScript ligado no navegador para funcionar.</noscript></main>
+<script src="ajustes.js"></script>
+<script src="parque.js"></script>
+<script>
+(function () {
+'use strict';
+const P = window.Parque, { h, MAT, SORT, Eco, UI, Som, fmt, ic, pagar, rtpDe, esperar, $$ } = P;
+if (!P.iniciar({ jogo: 'roleta' })) return;
+const app = document.getElementById('app'), RTP = rtpDe('roleta');
+const PAG = MAT.roletaPag(RTP), PROB = { vermelho: 7 / 15, preto: 7 / 15, verde: 1 / 15 };
+const COR = { vermelho: '#F0432F', preto: '#1E2030', verde: '#12B886' }, NOME = { vermelho: 'Vermelho', preto: 'Preto', verde: 'Verde' };
+let escolha = 'vermelho', girando = false, rot = 0, ultimos = [];
+
+/* ----- roda em SVG ----- */
+const pt = (r, a) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)];
+function setor(i) {
+  const a0 = i * 24 - 12, a1 = a0 + 24, [x0, y0] = pt(96, a0), [x1, y1] = pt(96, a1), [x2, y2] = pt(50, a1), [x3, y3] = pt(50, a0);
+  const cor = COR[SORT.roletaCor(i)];
+  return `<path d="M${x0} ${y0}A96 96 0 0 1 ${x1} ${y1}L${x2} ${y2}A50 50 0 0 0 ${x3} ${y3}Z" fill="${cor}" stroke="#FFF4DA" stroke-width="1.6"/><text x="100" y="27" transform="rotate(${i * 24} 100 100)" text-anchor="middle" font-family="Bitter,serif" font-weight="900" font-size="15" fill="#FFF4DA">${i}</text>`;
+}
+const rodaSvg = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#7A4A1A" stroke="#0A0C2A" stroke-width="2"/>${Array.from({ length: 15 }, (_, i) => setor(i)).join('')}<circle cx="100" cy="100" r="49" fill="#FFB81F" stroke="#0A0C2A" stroke-width="3"/><circle cx="100" cy="100" r="38" fill="#171B4E" stroke="#FFF4DA" stroke-width="3"/><text x="100" y="112" text-anchor="middle" font-size="34">👑</text></svg>`;
+const roda = h('div', { class: 'roleta-roda', html: rodaSvg });
+const bola = h('div', { class: 'roleta-bola' }, h('i'));
+const ponteiro = h('div', { class: 'roleta-ponteiro', 'aria-hidden': 'true' });
+const mesa = h('div', { class: 'roleta-mesa' }, h('div', { class: 'roleta-aro' }, roda, bola), ponteiro);
+const resultadoEl = h('div', { class: 'roleta-saiu', 'aria-live': 'polite' }, 'Escolha uma cor e gire.');
+const historico = h('div', { class: 'historico-bolas h-res', role: 'list', 'aria-label': 'Últimos resultados' });
+const status = h('p', { class: 'status', 'aria-live': 'polite' });
+
+/* ----- cores e controles ----- */
+const botoesCor = ['vermelho', 'preto', 'verde'].map(c => h('button', { type: 'button', class: 'cor-escolha cor-' + c, 'data-c': c, 'aria-pressed': String(c === escolha), onclick: () => { if (!girando) { escolha = c; Som.tocar('clique'); atualizar(); } } },
+  h('b', null, NOME[c]), h('span', null, fmt.multT(PAG[c]) + ' · ' + fmt.pct(PROB[c] * 100, 1))));
+const palco = h('section', { class: 'palco placa', 'aria-label': 'Jogo' }, mesa, resultadoEl, h('div', { class: 'cores-roleta', role: 'group', 'aria-label': 'Escolha a cor da aposta' }, botoesCor), historico, status);
+const controles = h('aside', { class: 'controles' });
+const aposta = UI.aposta(controles, { jogo: 'roleta' });
+const btnPrincipal = h('button', { class: 'btn btn--verde btn--grande btn--cheio', type: 'button', onclick: girar });
+controles.append(h('div', { class: 'acoes-jogo' }, btnPrincipal));
+app.append(h('div', { class: 'jogo-layout' }, palco, controles));
+P.barraSessao(app);
+
+function regras() {
+  const r = MAT.roletaRtp(PAG);
+  return `<div class="estrutura-regras"><p>A roda tem 15 casas: o 0 verde, sete casas vermelhas (números ímpares) e sete pretas (números pares). Todas as casas têm a mesma chance de sair.</p>
+  ${P.tabelaRegras(['Cor', 'Chance', 'Prêmio'], [['Vermelho', fmt.pct(700 / 15, 2), fmt.multT(PAG.vermelho)], ['Preto', fmt.pct(700 / 15, 2), fmt.multT(PAG.preto)], ['Verde', fmt.pct(100 / 15, 2), fmt.multT(PAG.verde)]])}
+  <h3>Retorno</h3><p>Apostando no vermelho ou no preto, o retorno médio é ${fmt.pctT(r.cor * 100)}. Apostando no verde, ${fmt.pctT(r.verde * 100)}. É o retorno calculado a partir da tabela acima, sem arredondar para parecer maior.</p>
+  <h3>Sorteio</h3><p>A casa sorteada é escolhida com o gerador seguro do navegador na hora em que você gira. A animação apenas mostra a casa que já saiu.</p></div>`;
+}
+P.jogoTopo(app, 'roleta', { regras: regras(), rtpTxt: P.rtpTexto('roleta') });
+
+function anguloAtual() { const m = getComputedStyle(roda).transform; if (!m || m === 'none') return 0; const [a, b] = m.slice(7, -1).split(',').map(Number); return Math.atan2(b, a) * 180 / Math.PI; }
+async function girar() {
+  if (girando) return;
+  const ap = aposta.valor(), i = SORT.roleta(), cor = SORT.roletaCor(i), venceu = cor === escolha, mult = PAG[escolha], pg = venceu ? pagar(ap, mult) : 0;
+  const id = Eco.apostar('roleta', ap, { escolha });
+  if (!id) return;
+  Eco.decidir(id, pg, { i, cor, escolha, mult });
+  girando = true; atualizar(); status.textContent = 'Girando…'; resultadoEl.textContent = '…'; resultadoEl.className = 'roleta-saiu';
+  const dur = P.reduzMovimento() ? 0 : 5200;
+  const alvo = rot + 360 * 5 + (((-i * 24 - rot + (P.rand() - 0.5) * 14) % 360) + 360) % 360;
+  if (dur) {
+    roda.style.transition = `transform ${dur}ms cubic-bezier(.1,.62,.12,1)`;
+    bola.style.transition = `transform ${dur - 700}ms cubic-bezier(.2,.55,.15,1)`;
+    bola.style.transform = `rotate(${-360 * 6}deg)`;
+    roda.style.transform = `rotate(${alvo}deg)`;
+    let ant = Math.floor(((anguloAtual() % 360) + 360) % 360 / 24), t0 = performance.now();
+    while (performance.now() - t0 < dur) { await esperar(40); const s = Math.floor(((anguloAtual() % 360) + 360) % 360 / 24); if (s !== ant) { ant = s; Som.tocar('giro', s); } }
+  } else roda.style.transform = `rotate(${alvo}deg)`;
+  rot = alvo; roda.style.transition = 'none'; bola.style.transition = 'none'; bola.style.transform = 'rotate(0deg)';
+  const res = Eco.encerrar(id); girando = false;
+  resultadoEl.textContent = `${i} · ${NOME[cor]}`; resultadoEl.className = 'roleta-saiu ' + cor;
+  ultimos.unshift([i, cor]); ultimos = ultimos.slice(0, 12); historico.replaceChildren(...ultimos.map(([n, c]) => h('span', { class: 'bolinha cor-' + c, role: 'listitem', title: NOME[c] }, n)));
+  status.textContent = venceu ? `Saiu ${i}, ${NOME[cor].toLowerCase()}. Você ganhou ${fmt.moedas(res.lucro)} moedas!` : `Saiu ${i}, ${NOME[cor].toLowerCase()}. Não foi dessa vez.`;
+  if (venceu) { UI.celebrar(res, palco); UI.carimbo(palco, '+' + fmt.moedas(res.lucro), 'ganho', fmt.multT(mult)); } else Som.tocar('perda');
+  atualizar();
+}
+
+function atualizar() {
+  aposta.travar(girando);
+  botoesCor.forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.c === escolha)); b.disabled = girando; });
+  const ap = aposta.valor();
+  btnPrincipal.textContent = girando ? 'Girando…' : `Girar · ${fmt.moedas(ap)} no ${NOME[escolha].toLowerCase()}`; btnPrincipal.disabled = girando;
+}
+aposta.aoMudar(atualizar);
+P.retomar('roleta');
+atualizar();
+
+})();
+</script>
 </body>
 </html>
