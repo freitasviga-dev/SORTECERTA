@@ -133,7 +133,11 @@ function laco(agora) {
       const m = multEm(s);
       if (r.alvo && r.alvo <= r.crash && m >= r.alvo) retirar(r.alvo, tempoDe(r.alvo));
       else if (m >= r.crash) explodir(s);
-      else if (Math.floor(s * 4) !== r.tick) { r.tick = Math.floor(s * 4); Som.tocar('tick', Math.min(30, Math.floor(m * 3))); }
+      else {
+        /* a tensão e o som sobem com o multiplicador que está na tela, nunca com o ponto em que o foguete vai explodir */
+        UI.tensao(m >= 12 ? 3 : m >= 5 ? 2 : m >= 2 ? 1 : 0);
+        if (Math.floor(s * 4) !== r.tick) { r.tick = Math.floor(s * 4); Som.tocar('tick', Math.min(30, Math.floor(m * 3))); Som.nota(150 + Math.min(m, 40) * 22, 0.1, { tipo: 'sawtooth', vol: 0.025 }); }
+      }
     } else if (Math.ceil(-s / 0.6) !== r.cont) { r.cont = Math.ceil(-s / 0.6); Som.tocar('clique'); }
   }
   quadro(agora); atualizar(true);
@@ -153,7 +157,7 @@ function decolar() {
 }
 function retirar(m, s) {
   const r = rodada; if (!r || r.fim) return;
-  m = Math.floor(m * 100) / 100; r.fim = true; r.perdeu = false; r.saiuS = s; r.sFim = s; r.mFim = m;
+  UI.tensao(0); m = Math.floor(m * 100) / 100; r.fim = true; r.perdeu = false; r.saiuS = s; r.sFim = s; r.mFim = m;
   const pg = pagar(r.ap, m); Eco.decidir(r.id, pg, { saiu: m, crash: r.crash }); const res = Eco.encerrar(r.id);
   fantasma = P.reduzMovimento() ? null : { s, fim: tempoDe(r.crash) };
   ultimos.unshift(r.crash); ultimos = ultimos.slice(0, 12); pintarHistorico();
@@ -162,11 +166,11 @@ function retirar(m, s) {
 }
 function explodir(s) {
   const r = rodada; if (!r || r.fim) return;
-  r.fim = true; r.perdeu = true; r.sFim = tempoDe(r.crash); r.mFim = r.crash; r.estouro = false;
+  UI.tensao(0); r.fim = true; r.perdeu = true; r.sFim = tempoDe(r.crash); r.mFim = r.crash; r.estouro = false;
   const ph = cv.getBoundingClientRect(); void ph; estourar(W * 0.5, H * 0.45);
   Eco.decidir(r.id, 0, { crash: r.crash }); const res = Eco.encerrar(r.id);
   ultimos.unshift(r.crash); ultimos = ultimos.slice(0, 12); pintarHistorico();
-  status.textContent = `O foguete explodiu em ${fmt.mult(r.crash)}. A aposta se perdeu.`; Som.tocar('bomba'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480);
+  status.textContent = `O foguete explodiu em ${fmt.mult(r.crash)}. A aposta se perdeu.`; Som.tocar('explosao'); Som.vibrar([90, 40, 140]); UI.tremer(palco, 3); UI.clarao('#FF8A3D', 420);
   UI.carimbo(palco, '−' + fmt.moedas(res.ap), 'perda', `Explodiu em ${fmt.mult(r.crash)}`); UI.celebrar(res, palco); atualizar(); cicla();
 }
 function acaoPrincipal() {

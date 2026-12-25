@@ -98,14 +98,15 @@ async function rolar() {
   Eco.decidir(id, pg, { n, chance, tipo, mult });
   rolando = true; atualizar(); status.textContent = 'Rolando…';
   grande.className = 'dado-num rola'; marca.hidden = true;
-  const dur = P.reduzMovimento() ? 0 : 650, t0 = performance.now();
-  if (dur) while (performance.now() - t0 < dur) { grande.textContent = num2(Math.random() * 99.99); Som.tocar('giro', Math.floor((performance.now() - t0) / 40)); await esperar(55); }
+  /* o número gira e desacelera por um tempo fixo, igual para qualquer resultado; a tensão acompanha o prêmio em jogo (quanto menor a chance, maior o prêmio) */
+  const dur = P.reduzMovimento() ? 0 : 1000, t0 = performance.now();
+  if (dur) { while (performance.now() - t0 < dur) { const k = (performance.now() - t0) / dur; grande.textContent = num2(P.rand() * 99.99); Som.tocar('giro', Math.floor(k * 16)); UI.tensao(mult >= 5 && k > 0.4 ? (mult >= 20 ? 2 : 1) : 0); await esperar(40 + k * k * 170); } UI.tensao(0); }
   mostrarResultado(n, venceu);
   const res = Eco.encerrar(id); rolando = false;
   historico.prepend(h('span', { class: 'dado-chip ' + (venceu ? 'bom' : 'ruim'), role: 'listitem', title: venceu ? 'Ganhou' : 'Perdeu' }, num2(n / 100))); while (historico.children.length > 12) historico.lastChild.remove();
   const lim = tipo === 'abaixo' ? `abaixo de ${num2(chance)}` : `acima de ${num2(MAT.diceLimite(chance, 'acima'))}`;
   status.textContent = venceu ? `Saiu ${num2(n / 100)}, ${lim}. Você ganhou ${fmt.moedas(res.lucro)} moedas.` : `Saiu ${num2(n / 100)}, fora de ${lim}. Aposta perdida.`;
-  if (venceu) { if (!autoAtivo || mult >= 5) UI.celebrar(res, palco); if (mult >= 5) UI.carimbo(palco, '+' + fmt.moedas(res.lucro), 'ganho', fmt.mult(mult)); } else if (!autoAtivo) Som.tocar('perda');
+  if (venceu) { if (!autoAtivo || mult >= 5) UI.celebrar(res, palco); if (mult >= 5 && UI.faixaDe(res) < 3) UI.carimbo(palco, '+' + fmt.moedas(res.lucro), 'ganho', fmt.mult(mult)); } else if (!autoAtivo) Som.tocar('perda');
   atualizar(); return true;
 }
 async function iniciarAuto() {

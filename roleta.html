@@ -84,9 +84,9 @@ async function girar() {
     bola.style.transform = `rotate(${-360 * 6}deg)`;
     roda.style.transform = `rotate(${alvo}deg)`;
     let ant = Math.floor(((anguloAtual() % 360) + 360) % 360 / 24), t0 = performance.now();
-    while (performance.now() - t0 < dur) { await esperar(40); const s = Math.floor(((anguloAtual() % 360) + 360) % 360 / 24); if (s !== ant) { ant = s; Som.tocar('giro', s); } }
+    while (performance.now() - t0 < dur) { await esperar(40); const k = (performance.now() - t0) / dur; UI.tensao(k > 0.85 ? 2 : k > 0.6 ? 1 : 0); const s = Math.floor(((anguloAtual() % 360) + 360) % 360 / 24); if (s !== ant) { ant = s; Som.tocar('giro', s); } }
   } else roda.style.transform = `rotate(${alvo}deg)`;
-  rot = alvo; roda.style.transition = 'none'; bola.style.transition = 'none'; bola.style.transform = 'rotate(0deg)';
+  UI.tensao(0); rot = alvo; roda.style.transition = 'none'; bola.style.transition = 'none'; bola.style.transform = 'rotate(0deg)';
   const res = Eco.encerrar(id); girando = false;
   resultadoEl.textContent = `${i} · ${NOME[cor]}`; resultadoEl.className = 'roleta-saiu ' + cor;
   ultimos.unshift([i, cor]); ultimos = ultimos.slice(0, 12); historico.replaceChildren(...ultimos.map(([n, c]) => h('span', { class: 'bolinha cor-' + c, role: 'listitem', title: NOME[c] }, n)));

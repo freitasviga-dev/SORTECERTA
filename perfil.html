@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Perfil · Parque Sorte Certa</title>
-<meta name="description" content="Seu nível, estatísticas, tema e backup do progresso.">
+<meta name="description" content="Seu nível, estatísticas, tema, cuidados e backup do progresso.">
 <meta property="og:title" content="Parque Sorte Certa">
 <meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
 <meta property="og:type" content="website">
@@ -25,10 +25,9 @@
 <script>
 (function () {
 'use strict';
-const P = window.Parque, { h, Prem, UI, Som, Backup, fmt, ic, TEMAS, AVATARES, JOGOS, ORDEM_JOGOS, RARIDADES } = P;
+const P = window.Parque, { h, Prem, Eco, UI, Som, Backup, Cuidado, fmt, ic, TEMAS, AVATARES, JOGOS, ORDEM_JOGOS, ORDEM_MESAS, RARIDADES } = P;
 if (!P.iniciar({ pagina: 'perfil' })) return;
 let S = P.estado(); const A = P.A, app = document.getElementById('app');
-const nvPasse = pred => { const i = Prem.PASSE.findIndex(pred); return i < 0 ? 0 : i + 1; };
 const salvar = () => P.salvar();
 const limpaNome = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
@@ -54,9 +53,9 @@ function carteirinha() {
   campo.addEventListener('change', gravar); campo.addEventListener('blur', gravar);
   campo.addEventListener('keydown', e => { if (e.key === 'Enter') campo.blur(); });
   const el = h('section', { class: 'bilhete carteirinha', 'aria-label': 'Sua carteirinha do parque' }, h('div', { class: 'inclina' },
-    h('div', { class: 'cart-topo' }, h('div', { class: 'avatar-grande z2', 'aria-hidden': 'true' }, S.perfil.avatar), h('div', { class: 'cart-dados' }, campo, h('div', { class: 'cart-nivel' }, h('b', null, 'Nível ' + ni.n), h('span', null, ni.titulo)))),
+    h('div', { class: 'cart-topo' }, h('div', { class: 'avatar-grande z2', 'data-faixa': ni.faixa.id, 'aria-hidden': 'true' }, S.perfil.avatar), h('div', { class: 'cart-dados' }, campo, h('div', { class: 'cart-nivel' }, h('b', null, 'Nível ' + fmt.num(ni.n)), h('span', { class: 'cart-faixa', 'data-faixa': ni.faixa.id }, ni.faixa.e + ' ' + ni.titulo)))),
     h('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': ni.pct, 'aria-label': 'Progresso até o próximo nível' }, h('i', { style: { width: ni.pct + '%' } })),
-    h('p', { class: 'cart-xp' }, `Faltam ${fmt.num(ni.falta)} XP para o nível ${ni.n + 1}. Cada rodada rende XP.`),
+    h('p', { class: 'cart-xp' }, `Faltam ${fmt.num(ni.falta)} XP para o nível ${fmt.num(ni.n + 1)}. O nível não tem fim.`),
     h('div', { class: 'cart-saldos' }, h('span', null, h('i', { html: ic('moeda') }), h('b', null, fmt.moedas(S.saldo)), ' moedas'), h('span', null, h('i', null, '🎟️'), h('b', null, String(S.bilhetes)), S.bilhetes === 1 ? ' bilhete' : ' bilhetes')),
     vitrineEl()));
   UI.inclinar(el, { max: 4 });
@@ -66,16 +65,16 @@ function carteirinha() {
 /* ===== avatar e tema ===== */
 function secaoAvatar() {
   const lista = AVATARES.map(av => {
-    const livre = S.desbloq.avatares.indexOf(av) >= 0, nv = nvPasse(p => p.av === av);
-    return h('li', null, h('button', { type: 'button', class: 'avatar-op', 'aria-pressed': String(S.perfil.avatar === av), disabled: !livre, 'aria-label': livre ? 'Avatar ' + av : `Avatar bloqueado: sai no nível ${nv} do Passe`, title: livre ? '' : `Sai no nível ${nv} do Passe do Parque`, onclick: () => { S.perfil.avatar = av; salvar(); Som.tocar('pop'); tudo(); } }, livre ? av : '🔒'));
+    const livre = S.desbloq.avatares.indexOf(av) >= 0, nv = Prem.nivelQueLibera('av', av), dica = nv ? `Sai no nível ${nv}` : 'Sai ao abrir o parque instalado no celular';
+    return h('li', null, h('button', { type: 'button', class: 'avatar-op', 'aria-pressed': String(S.perfil.avatar === av), disabled: !livre, 'aria-label': livre ? 'Avatar ' + av : `Avatar bloqueado: ${dica}`, title: livre ? '' : dica, onclick: () => { S.perfil.avatar = av; salvar(); Som.tocar('pop'); tudo(); } }, livre ? av : '🔒'));
   });
-  return h('section', { class: 'secao' }, h('h2', null, 'Avatar'), h('p', { class: 'secao-sub' }, 'Os que estão com cadeado saem no Passe do Parque.'), h('ul', { class: 'avatares' }, lista));
+  return h('section', { class: 'secao' }, h('h2', null, 'Avatar'), h('p', { class: 'secao-sub' }, 'Os que estão com cadeado saem quando você sobe de nível.'), h('ul', { class: 'avatares' }, lista));
 }
 function secaoTema() {
   const opcoes = Object.keys(TEMAS).map(k => {
-    const livre = S.desbloq.temas.indexOf(k) >= 0, nv = nvPasse(p => p.tema === k), uso = S.perfil.tema === k;
+    const livre = S.desbloq.temas.indexOf(k) >= 0, nv = Prem.nivelQueLibera('tema', k), uso = S.perfil.tema === k;
     return h('li', null, h('button', { type: 'button', class: 'tema-op', 'aria-pressed': String(uso), disabled: !livre, style: { '--cor': TEMAS[k].cor }, onclick: () => { S.perfil.tema = k; salvar(); P.aplicarTema(); Som.tocar('clique'); tudo(); } },
-      h('span', { class: 'tema-bolha', 'aria-hidden': 'true' }, livre ? TEMAS[k].emoji : '🔒'), h('b', null, TEMAS[k].nome), h('small', null, uso ? 'Em uso' : livre ? 'Tocar para usar' : `Passe, nível ${nv}`)));
+      h('span', { class: 'tema-bolha', 'aria-hidden': 'true' }, livre ? TEMAS[k].emoji : '🔒'), h('b', null, TEMAS[k].nome), h('small', null, uso ? 'Em uso' : livre ? 'Tocar para usar' : `Nível ${nv}`)));
   });
   return h('section', { class: 'secao' }, h('h2', null, 'Cor do parque'), h('ul', { class: 'temas' }, opcoes));
 }
@@ -86,15 +85,15 @@ function recibo() {
   const linhas = [
     ['Rodadas jogadas', fmt.num(st.rodadas)], ['Rodadas ganhas', fmt.num(st.vitorias) + taxa],
     ['Maior multiplicador', st.maiorMult ? fmt.mult(st.maiorMult) : '—'], ['Maior ganho numa rodada', st.maiorGanho ? fmt.moedas(st.maiorGanho) + ' moedas' : '—'],
-    ['Maior sequência de vitórias', fmt.num(st.maiorSeq)], ['Moedas apostadas', fmt.moedas(st.apostado)], ['Moedas devolvidas', fmt.moedas(st.pago)],
-    ['Seu retorno até agora', st.apostado ? fmt.pct(st.pago / st.apostado * 100, 1) : '—']
+    ['Maior sequência de vitórias', fmt.num(st.maiorSeq)], ['Moedas apostadas', fmt.moedas(st.apostado)], ['Taxa de mesa paga', st.taxas ? fmt.moedas(st.taxas) : '0'], ['Moedas devolvidas', fmt.moedas(st.pago)],
+    ['Seu retorno até agora', st.apostado ? fmt.pct(st.pago / (st.apostado + (st.taxas || 0)) * 100, 1) : '—'], ['Rodadas de treino', fmt.num(st.treino || 0)]
   ];
   return h('ul', { class: 'recibo' }, linhas.map(([r, v]) => h('li', null, h('span', null, r), h('i', { 'aria-hidden': 'true' }), h('b', null, v))));
 }
 function tabelaJogos() {
-  const lin = ORDEM_JOGOS.map(id => {
+  const lin = ORDEM_JOGOS.concat(ORDEM_MESAS).map(id => {
     const j = S.stats.porJogo[id], jogo = JOGOS[id];
-    return h('tr', null, h('th', { scope: 'row' }, h('span', { 'aria-hidden': 'true' }, jogo.emoji + ' '), jogo.nome), h('td', null, j && j.r ? fmt.num(j.r) : '—'), h('td', null, j && j.ap ? fmt.pct(j.pg / j.ap * 100, 0) : '—'), h('td', null, P.rtpTexto(id)));
+    return h('tr', null, h('th', { scope: 'row' }, h('span', { 'aria-hidden': 'true' }, jogo.emoji + ' '), jogo.nome), h('td', null, j && j.r ? fmt.num(j.r) : '—'), h('td', null, j && j.ap ? fmt.pct(j.pg / (j.ap + (j.tx || 0)) * 100, 0) : '—'), h('td', null, P.rtpTexto(id)));
   });
   return h('table', { class: 'tab-jogos' }, h('caption', { class: 'so-leitor' }, 'Seu desempenho em cada barraca'), h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Barraca'), h('th', { scope: 'col' }, 'Rodadas'), h('th', { scope: 'col' }, 'Seu retorno'), h('th', { scope: 'col' }, 'Do jogo'))), h('tbody', null, lin));
 }
@@ -194,6 +193,32 @@ function secaoAjustes() {
     P.instalado() ? null : h('button', { class: 'btn btn--mostarda btn--cheio', type: 'button', onclick: P.instalar }, h('span', { html: ic('baixar') }), 'Instalar no celular')));
 }
 
+/* ===== cuidados: limite de aposta, tempo por dia e pausa ===== */
+function segmento(rotulo, opcoes, atual, aoEscolher) {
+  const seg = h('div', { class: 'seg seg--quebra', role: 'group', 'aria-label': rotulo }, opcoes.map(([v, r]) => h('button', { type: 'button', 'aria-pressed': String(v === atual), onclick: () => aoEscolher(v) }, r)));
+  return seg;
+}
+function secaoCuidados() {
+  const lim = Eco.limite(), L = S.perfil.limite || { valor: 0, pend: null }, LT = S.perfil.limiteTempo || { valor: 0, pend: null };
+  const tAtual = Cuidado.tempoMin(), vAtual = L.valor > 0 ? L.valor : 0;
+  const opLim = [[0, 'Só o do nível']].concat([50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000].filter(v => v * 100 < lim.porNivel).map(v => [v, fmt.compacto(v)]));
+  const opTempo = [[0, 'Sem limite'], [30, '30 min'], [60, '1 h'], [120, '2 h'], [180, '3 h'], [240, '4 h']];
+  const pendTxt = (pend, fmtV) => pend ? h('p', { class: 'dica pend' }, `Mudança para ${fmtV(pend.valor)} libera em ${fmt.tempo(Math.max(0, pend.em - P.Tempo.agora()))}.`) : null;
+  const hoje = Cuidado.tempoHoje();
+  const pausas = [[24, '24 horas'], [24 * 7, '7 dias'], [24 * 30, '30 dias']];
+  return h('section', { class: 'secao', id: 'cuidados' }, h('h2', null, 'Cuidados e limites'), h('div', { class: 'bilhete cuidados' },
+    h('p', null, 'Jogo é diversão. Aqui você escolhe quanto quer deixar o parque solto: baixar um limite vale na hora; subir ou tirar um limite só vale depois de 24 horas, para a decisão ser calma.'),
+    h('div', { class: 'cuidado-bloco' }, h('b', null, 'Limite de aposta por rodada'), h('small', null, `O do seu nível (${lim.nivel}) é ${lim.semLimite ? 'sem limite' : fmt.moedas(lim.porNivel) + ' moedas'}. Seu limite pessoal vale se for menor.`),
+      segmento('Limite pessoal de aposta', opLim, vAtual, v => { const r = Eco.definirLimite(v); UI.toast(r.imediato ? (v ? `Limite pessoal: ${fmt.num(v)} moedas por rodada.` : 'Agora vale só o limite do seu nível.') : 'Anotado. A mudança vale daqui a 24 horas.', 'ok'); Som.tocar('clique'); tudo(); }), pendTxt(L.pend, v => v ? fmt.num(v) + ' moedas' : 'o limite do nível')),
+    h('div', { class: 'cuidado-bloco' }, h('b', null, 'Tempo por dia'), h('small', null, `Hoje você jogou ${fmt.tempo(hoje * 1000)}. Ao chegar no limite o parque fecha até amanhã e as moedas ficam guardadas.`),
+      segmento('Limite de tempo por dia', opTempo, tAtual, v => { const r = Cuidado.definirTempo(v); UI.toast(r.imediato ? (v ? `Limite de tempo: ${v >= 60 ? v / 60 + ' h' : v + ' min'} por dia.` : 'Sem limite de tempo por dia.') : 'Anotado. A mudança vale daqui a 24 horas.', 'ok'); Som.tocar('clique'); tudo(); }), pendTxt(LT.pend, v => v ? (v >= 60 ? v / 60 + ' h' : v + ' min') : 'sem limite')),
+    h('div', { class: 'cuidado-bloco' }, h('b', null, 'Pausa'), h('small', null, 'Precisa de um tempo longe? O parque fecha para você pelo período escolhido e não dá para cancelar antes. As moedas ficam guardadas.'),
+      h('div', { class: 'seg seg--quebra', role: 'group', 'aria-label': 'Pausar o parque' }, pausas.map(([hs, r]) => h('button', { type: 'button', onclick: async () => {
+        const sim = await UI.confirmar(`Pausar por ${r}?`, 'Durante a pausa você não consegue entrar no parque, nem pelo celular. Não dá para desfazer. Suas moedas e seu progresso ficam guardados.', 'Pausar', 'Voltar'); if (!sim) return;
+        Cuidado.pausar(hs); location.reload(); } }, r)))),
+    h('p', { class: 'dica' }, 'Se o jogo estiver atrapalhando a sua vida, converse com alguém de confiança. No Brasil, o CVV atende de graça pelo 188, a qualquer hora.')));
+}
+
 /* ===== backup ===== */
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); return true; } catch (e) { /* tenta o jeito antigo */ }
@@ -228,12 +253,29 @@ function secaoBackup() {
     } }, 'Apagar todo o progresso')));
 }
 
+/* ===== conta ===== */
+function secaoConta() {
+  const N = P.Nuvem; if (!N.configurada()) return null;
+  const c = N.conta();
+  if (!c) return h('section', { class: 'bilhete conta-cartao' }, h('h2', null, 'Conta'), h('p', null, 'Você está jogando como visitante: o progresso fica só neste aparelho. Crie uma conta com nome e senha para guardar na nuvem, aparecer no placar e desafiar outros jogadores.'), h('a', { class: 'btn btn--verde', href: 'entrar.html?voltar=perfil.html' }, 'Criar conta ou entrar'));
+  const copiar = async () => { try { await navigator.clipboard.writeText(String(c.id)); UI.toast('ID copiado.', 'ok'); } catch (e) { UI.toast('Seu ID é ' + c.id + '.', 'ok'); } };
+  return h('section', { class: 'bilhete conta-cartao' }, h('h2', null, 'Conta'), h('p', null, 'Jogador: ', h('b', null, c.nome)),
+    h('div', { class: 'conta-id' }, h('small', null, 'ID de suporte'), h('b', { class: 'num' }, c.id || '—'), h('button', { class: 'btn btn--papel btn--pequeno', type: 'button', onclick: copiar }, 'Copiar')),
+    h('p', { class: 'dica' }, 'Se precisar de ajuda, informe este número ao suporte. O progresso é copiado para a nuvem sozinho; só um aparelho joga por vez.'),
+    h('div', { class: 'acoes' }, h('button', { class: 'btn btn--papel', type: 'button', onclick: () => N.sair() }, 'Sair da conta'), h('button', { class: 'btn btn--tomate btn--pequeno', type: 'button', onclick: excluirConta }, 'Excluir minha conta')));
+}
+function excluirConta() {
+  const senha = h('input', { type: 'password', class: 'campo-texto', autocomplete: 'current-password', placeholder: 'Sua senha', 'aria-label': 'Sua senha' }), erro = h('p', { class: 'campo-erro', hidden: true, role: 'alert' });
+  UI.janela({ titulo: 'Excluir a conta?', corpo: h('div', null, h('p', null, 'Isso apaga a sua conta, o seu nome, o seu ID e a cópia do progresso na nuvem. Não dá para desfazer. O progresso deste aparelho continua nele.'), senha, erro),
+    botoes: [{ rotulo: 'Voltar', tipo: 'papel' }, { rotulo: 'Excluir para sempre', tipo: 'tomate', fechar: false, fn: async api => { try { await P.Nuvem.excluir(senha.value); UI.toast('Conta excluída.', 'ok'); api.fechar(); location.href = 'index.html'; } catch (e) { erro.hidden = false; erro.textContent = e.amigavel || 'Não consegui excluir agora. Tente de novo.'; } } }] });
+}
+
 /* ===== página ===== */
 function tudo() {
   const y = window.scrollY;
-  app.replaceChildren(h('h1', { class: 'so-leitor' }, 'Seu perfil'), carteirinha(), secaoAvatar(), h('section', { class: 'secao' }, h('h2', null, 'Suas estatísticas'), h('div', { class: 'bilhete' }, recibo()),
+  app.replaceChildren(...[h('h1', { class: 'so-leitor' }, 'Seu perfil'), carteirinha(), secaoConta(), secaoAvatar(), h('section', { class: 'secao' }, h('h2', null, 'Suas estatísticas'), h('div', { class: 'bilhete' }, recibo()),
     h('div', { class: 'bilhete tabela-bilhete' }, tabelaJogos(), h('p', { class: 'dica' }, 'Com poucas rodadas, o seu retorno varia muito para cima e para baixo. O retorno do jogo é a média de milhões de rodadas e é o que vale no longo prazo.'))),
-    secaoGrafico(), secaoTema(), secaoAjustes(), secaoBackup());
+    secaoGrafico(), secaoCuidados(), secaoTema(), secaoAjustes(), secaoBackup()].filter(Boolean));
   window.scrollTo(0, y); P.atualizarTopo(0);
 }
 P.on('externo', () => { S = P.estado(); tudo(); });

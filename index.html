@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Parque Sorte Certa</title>
-<meta name="description" content="O parque de jogos grátis com moedas de brincadeira: 10 barracas, presentes diários e retorno mostrado na tela.">
+<meta name="description" content="O parque de jogos grátis com moedas de brincadeira: 35 jogos, duelos e mesas, salas ao vivo, missões e figurinhas.">
 <meta property="og:title" content="Parque Sorte Certa">
 <meta property="og:description" content="Jogos grátis com moedas de brincadeira. Cada barraca mostra o retorno que paga.">
 <meta property="og:type" content="website">
@@ -25,11 +25,13 @@
 <script>
 (function () {
 'use strict';
-const P = window.Parque, { h, A, Prem, UI, Som, JOGOS, ORDEM_JOGOS, fmt, ic, on } = P;
+const P = window.Parque, { h, A, Prem, Eco, UI, Som, JOGOS, ORDEM_JOGOS, ORDEM_MESAS, ORDEM_TREINO, ORDEM_SALAS, fmt, ic, on } = P;
 if (!P.iniciar({ pagina: 'inicio' })) return;
 const S = P.estado(), app = document.getElementById('app');
-const NOVOS = ['raspadinha', 'foguete', 'bingo'];
+const NOVOS = ['banqueiro', 'portas', 'vinte', 'ponto', 'oeste', 'cabo'];
+const vagas = id => { const m = JOGOS[id].mesa; return m ? (m.min === m.max ? 'Duelo · 2 pessoas' : `Mesa · ${m.min} a ${m.max}`) : ''; };
 const textoPremio = p => [p.moedas ? fmt.num(p.moedas) + ' moedas' : '', p.bilhetes ? p.bilhetes + (p.bilhetes > 1 ? ' bilhetes' : ' bilhete') : ''].filter(Boolean).join(' + ');
+const barra = pct => h('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(pct) }, h('i', { style: { '--w': Math.max(0, Math.min(100, pct)) + '%' } }));
 
 /* letreiro */
 const hero = h('section', { class: 'hero' },
@@ -41,52 +43,96 @@ app.append(hero);
 UI.inclinar(hero.querySelector('.letreiro-wrap'), { max: 5 });
 UI.lampadas(hero.querySelector('.marquise'));
 
-/* hoje no parque */
-const hoje = h('div', { class: 'hoje' });
-function cartao(emoji, cor, titulo, texto, extra, acao) {
-  return h('article', { class: 'cartao bilhete' }, h('div', { class: 'cartao-ic', style: { '--cor': cor }, 'aria-hidden': 'true' }, emoji), h('h3', null, titulo), h('p', null, texto), extra, acao);
+/* faixa de XP em dobro (hora dourada, fim de semana, evento) e novidades */
+const avisos = h('div', { class: 'avisos' });
+function renderAvisos() {
+  const fx = Prem.multXp(), ev = Prem.eventoAgora(), novidades = (A.novidades || []).slice().sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 3);
+  const vistas = S.perfil.novidadeVista || '';
+  avisos.replaceChildren(...[
+    fx.f > 1 ? h('div', { class: 'faixa-xp', role: 'status' }, h('span', { class: 'faixa-xp-e', 'aria-hidden': 'true' }, '⚡'), h('div', null, h('b', null, `XP ×${fmt.num(fx.f, fx.f % 1 ? 1 : 0)} agora`), h('small', null, fx.motivos.join(' + ') + '. Aproveite para subir de nível.'))) : null,
+    ...novidades.map(n => { const nova = String(n.data) > vistas; return h('div', { class: 'novidade' + (nova ? ' nova' : '') }, h('span', { class: 'novidade-tag' }, nova ? 'Novo' : 'Novidade'), h('div', null, h('b', null, n.titulo), n.texto ? h('small', null, n.texto) : null)); })].filter(Boolean));
+  if (novidades.length && novidades[0].data && String(novidades[0].data) > vistas) { S.perfil.novidadeVista = String(novidades[0].data); P.salvar(); }
+  void ev;
 }
+renderAvisos();
+app.append(avisos);
+
+/* hoje no parque */
+const hoje = h('div', { class: 'hoje', role: 'list', 'aria-label': 'Hoje no parque' });
+function cartao(emoji, cor, titulo, texto, extra, acao) {
+  return h('article', { class: 'cartao bilhete', role: 'listitem' }, h('div', { class: 'cartao-ic', style: { '--cor': cor }, 'aria-hidden': 'true' }, emoji), h('h3', null, titulo), h('p', null, texto), extra, acao);
+}
+const feito = t => h('div', { class: 'feito', html: ic('check') + t });
 function renderHoje() {
+  const cards = [];
   const st = Prem.presente(), prox = A.presenteDiario[st.idx] || A.presenteDiario[0];
   const dias = h('div', { class: 'dias', 'aria-hidden': 'true' }, A.presenteDiario.map((_, i) => h('i', { class: i < (st.pegou ? st.idx + 1 : st.idx) ? 'on' : (i === st.idx && !st.pegou ? 'hoje-i' : '') })));
-  const c1 = cartao('🎁', 'var(--rosa)', 'Presente', st.pegou ? 'Pego! Amanhã tem um prêmio ainda melhor.' : `Dia ${st.idx + 1} de 7: ${textoPremio(prox)}.`, dias,
-    st.pegou ? h('div', { class: 'feito', html: ic('check') + 'Pego hoje' }) : h('button', { class: 'btn btn--verde btn--pequeno', type: 'button', onclick: () => {
-      const pr = Prem.pegarPresente(); if (!pr) return; Som.tocar('grande'); UI.confete({ qtd: 60, moedas: true }); UI.toast('Presente do dia: +' + textoPremio(pr) + '.', 'moeda'); } }, 'Pegar presente'));
-  const roda = Prem.rodaDisponivel();
-  const c2 = cartao('🎡', 'var(--mostarda)', 'Roda', roda ? 'Um giro grátis por dia, de 50 até 1.000 moedas.' : 'Você já girou hoje. A roda gira de novo amanhã.', null,
-    roda ? h('a', { class: 'btn btn--mostarda btn--pequeno', href: 'premios.html#roda' }, 'Girar a roda') : h('div', { class: 'feito', html: ic('check') + 'Girou hoje' }));
-  const d = Prem.desafio();
-  const c3 = cartao('🧩', 'var(--ceu)', 'Desafio', d.feito ? `Você abriu ${d.gemas} ${d.gemas === 1 ? 'gema' : 'gemas'} e ganhou ${fmt.num(d.premio)} moedas. Tabuleiro novo amanhã.` : 'O mesmo tabuleiro de Mines para todo mundo, sem gastar moedas.', null,
-    d.feito ? h('div', { class: 'feito', html: ic('check') + 'Concluído hoje' }) : h('a', { class: 'btn btn--ceu btn--pequeno', href: 'mines.html?desafio=1' }, 'Jogar o desafio'));
-  const M = Prem.missoes(), feitas = M.diarias.filter(x => x.item.res).length, prontas = M.diarias.filter(x => x.pronta).length;
+  cards.push(cartao('🎁', 'var(--rosa)', 'Presente', st.pegou ? `Pego! Sequência de ${st.seq} ${st.seq === 1 ? 'dia' : 'dias'}. Amanhã tem mais.` : `Dia ${st.idx + 1} de 7: ${textoPremio(prox)}.${st.escudo ? ' O escudo salva sua sequência.' : ''}`, dias,
+    st.pegou ? feito('Pego hoje') : h('button', { class: 'btn btn--verde btn--pequeno', type: 'button', onclick: () => {
+      const pr = Prem.pegarPresente(); if (!pr) return; Som.tocar('grande'); UI.confete({ qtd: 60, moedas: true }); UI.toast('Presente do dia: +' + textoPremio(pr) + '.', 'moeda');
+      if (pr.marco) UI.toast(`${pr.marco.n} dias seguidos! +${Prem.txtRec(pr.marco.rec)}.`, 'conquista'); } }, 'Pegar presente')));
+  const M = Prem.missoes(), todas = [].concat(M.diarias, M.semanais), feitas = M.diarias.filter(x => x.item.res).length, prontas = todas.filter(x => x.pronta).length + (M.bauDia.pronto ? 1 : 0) + (M.bauSem.pronto ? 1 : 0);
   const media = M.diarias.reduce((s, x) => s + (x.item.res ? 100 : x.pct), 0) / M.diarias.length;
-  const c4 = cartao('📋', 'var(--jade)', 'Missões', prontas ? `${prontas} ${prontas > 1 ? 'prontas' : 'pronta'} para resgatar.` : `${feitas} de ${M.diarias.length} resgatadas hoje.`,
-    h('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(media), 'aria-label': 'Progresso das missões do dia' }, h('i', { style: { '--w': media + '%' } })),
-    h('a', { class: 'btn ' + (prontas ? 'btn--verde' : 'btn--papel') + ' btn--pequeno', href: 'premios.html#missoes' }, prontas ? 'Resgatar' : 'Ver missões'));
-  hoje.replaceChildren(c1, c2, c3, c4);
+  cards.push(cartao('📋', 'var(--jade)', 'Missões', prontas ? `${prontas} ${prontas > 1 ? 'prêmios prontos' : 'prêmio pronto'} para pegar.` : `${feitas} de ${M.diarias.length} do dia resgatadas. Tem semanais e mensais também.`, barra(media),
+    h('a', { class: 'btn ' + (prontas ? 'btn--verde' : 'btn--papel') + ' btn--pequeno', href: 'premios.html#missoes' }, prontas ? 'Pegar prêmios' : 'Ver missões')));
+  const c = Prem.cadeia();
+  if (!c.feito) cards.push(cartao('🧭', 'var(--ceu)', 'Roteiro do Parque', `Passo ${c.i + 1} de ${c.total}: ${c.texto}.`, barra(c.pct),
+    h('a', { class: 'btn ' + (c.pronta ? 'btn--verde' : 'btn--papel') + ' btn--pequeno', href: 'premios.html#missoes' }, c.pronta ? 'Pegar prêmio' : 'Continuar')));
+  const pp = Prem.passaporte(), pxt = pp.tiers.find(t => !t.pego);
+  cards.push(cartao('📔', 'var(--roxo)', 'Passaporte', pxt ? `${pp.total} ${pp.total === 1 ? 'selo' : 'selos'} hoje. Com ${pxt.n} você ganha ${Prem.txtRec(pxt.rec)}.` : `${pp.total} selos hoje. Todos os prêmios pegos!`, barra(pxt ? pp.total / pxt.n * 100 : 100),
+    h('a', { class: 'btn btn--papel btn--pequeno', href: 'premios.html#missoes' }, 'Ver selos')));
+  const jd = Prem.jogoDoDia();
+  cards.push(cartao(JOGOS[jd].emoji, 'var(--mostarda)', 'Jogo do dia', `${JOGOS[jd].nome} rende 50% a mais de XP hoje.`, null, h('a', { class: 'btn btn--mostarda btn--pequeno', href: jd + '.html' }, 'Jogar agora')));
+  const cf = Prem.cofre();
+  cards.push(cartao('🐷', 'var(--rosa)', 'Cofrinho', cf.pronto ? `Já juntou ${fmt.num(cf.moedas)} moedas${cf.cheio ? ' (cheio!)' : ''}.` : `Junta moedas enquanto você está fora. Pronto com ${fmt.num(A.cofre.minimo)}.`, barra(cf.moedas / cf.maximo * 100),
+    h('button', { class: 'btn btn--pequeno ' + (cf.pronto ? 'btn--verde' : 'btn--papel'), type: 'button', disabled: !cf.pronto, onclick: () => { const n = Prem.pegarCofre(); if (n) { Som.tocar('moeda'); UI.confete({ qtd: 30, moedas: true }); UI.toast(`Cofrinho: +${fmt.num(n)} moedas.`, 'moeda'); } } }, cf.pronto ? 'Pegar' : 'Enchendo…')));
+  const roda = Prem.rodaDisponivel();
+  cards.push(cartao('🎡', 'var(--mostarda)', 'Roda', roda ? 'Um giro grátis por dia, de 50 até 1.000 moedas.' : 'Você já girou hoje. A roda gira de novo amanhã.', null,
+    roda ? h('a', { class: 'btn btn--mostarda btn--pequeno', href: 'premios.html#roda' }, 'Girar a roda') : feito('Girou hoje')));
+  const d = Prem.desafio();
+  cards.push(cartao('🧩', 'var(--ceu)', 'Desafio', d.feito ? `Você abriu ${d.gemas} ${d.gemas === 1 ? 'gema' : 'gemas'} e ganhou ${fmt.num(d.premio)} moedas. Tabuleiro novo amanhã.` : 'O mesmo tabuleiro de Mines para todo mundo, sem gastar moedas.', null,
+    d.feito ? feito('Concluído hoje') : h('a', { class: 'btn btn--ceu btn--pequeno', href: 'mines.html?desafio=1' }, 'Jogar o desafio')));
+  hoje.replaceChildren(...cards);
 }
 renderHoje();
-['presente', 'roda', 'missao', 'desafio', 'externo'].forEach(ev => on(ev, renderHoje));
+['presente', 'roda', 'missao', 'desafio', 'externo', 'cofre', 'passaporte', 'rodada'].forEach(ev => on(ev, renderHoje));
 app.append(h('section', { class: 'secao' }, h('h2', null, 'Hoje no parque'), hoje));
 
+/* instalar o app */
+if (!P.instalado() && !S.perfil.instalou) {
+  app.append(h('section', { class: 'secao' }, h('div', { class: 'instalar-faixa placa' }, h('div', { class: 'instalar-e', 'aria-hidden': 'true' }, '📱'),
+    h('div', { class: 'instalar-txt' }, h('h2', null, 'Leve o parque no bolso'), h('p', null, `Instale o app e ganhe ${fmt.num(A.instalar.moedas)} moedas, ${A.instalar.bilhetes} bilhetes e um avatar. Abre em tela cheia e funciona até sem internet.`)),
+    h('button', { class: 'btn btn--mostarda', type: 'button', onclick: P.instalar }, h('span', { html: ic('baixar') }), 'Instalar'))));
+}
+
 /* barracas */
-const grade = h('div', { class: 'barracas' });
-ORDEM_JOGOS.forEach(id => {
-  const j = JOGOS[id], rtp = P.rtpTexto(id);
-  const a = h('a', { class: 'barraca', href: id + '.html', style: { '--cor': j.cor }, 'aria-label': `${j.nome}. ${j.desc}. Retorno de ${rtp}.` },
+function barraca(id, o) {
+  o = o || {};
+  const j = JOGOS[id], rtp = o.treino ? 'Treino grátis' : o.sala ? 'Ao vivo' : o.mesa ? vagas(id) : 'Retorno ' + P.rtpTexto(id), jd = Prem.jogoDoDia() === id;
+  const a = h('a', { class: 'barraca' + (jd ? ' do-dia' : ''), href: o.href || id + '.html', style: { '--cor': j.cor }, 'aria-label': `${j.nome}. ${j.desc}. ${o.treino ? 'Treino grátis, sem aposta.' : o.sala ? 'Sala ao vivo.' : o.mesa ? vagas(id) + ', com robôs ou pessoas.' : 'Retorno de ' + P.rtpTexto(id) + '.'}${jd ? ' Jogo do dia: rende mais XP.' : ''}` },
     h('span', { class: 'inclina' },
-      NOVOS.includes(id) ? h('span', { class: 'novo z3' }, 'Novo') : null,
+      jd ? h('span', { class: 'novo dia z3' }, 'Jogo do dia') : (NOVOS.includes(id) || o.sala || o.mesa ? h('span', { class: 'novo z3' }, 'Novo') : null),
       h('span', { class: 'toldo-caixa z2' }, h('span', { class: 'toldo' })),
       h('span', { class: 'barraca-corpo' },
         h('span', { class: 'arte z3', html: P.arte(id) }),
         h('span', { class: 'barraca-nome' }, j.nome),
         h('span', { class: 'barraca-desc' }, j.desc),
-        h('span', { class: 'barraca-rtp' }, 'Retorno ' + rtp),
+        h('span', { class: 'barraca-rtp' }, rtp),
         h('span', { class: 'brilho' }))));
   UI.inclinar(a, { max: 8 });
-  grade.append(a);
-});
-app.append(h('section', { class: 'secao' }, h('h2', null, 'As barracas'), h('p', { class: 'secao-sub' }, 'O retorno é a parte das moedas apostadas que volta aos jogadores, em média. Está calculado nas mesmas contas que o jogo usa.'), grade));
+  return a;
+}
+const grade = h('div', { class: 'barracas' }); ORDEM_JOGOS.forEach(id => grade.append(barraca(id)));
+app.append(h('section', { class: 'secao' }, h('h2', null, 'As barracas'), h('p', { class: 'secao-sub' }, 'O retorno é a parte das moedas apostadas que volta aos jogadores, em média. Está calculado nas mesmas contas que o jogo usa. Apostas muito altas pagam uma taxa de mesa, que aparece antes de você confirmar.'), grade));
+
+const mesas = h('div', { class: 'barracas' }); ORDEM_MESAS.forEach(id => mesas.append(barraca(id, { mesa: true })));
+app.append(h('section', { class: 'secao' }, h('h2', null, 'Duelos e mesas'), h('p', { class: 'secao-sub' }, 'Jogue contra outras pessoas ou, se não tiver ninguém, contra robôs (sempre marcados com 🤖). Você escolhe a categoria e o valor na hora; as maiores só abrem em níveis mais altos. O pote já desconta a taxa da mesa.'), mesas));
+
+const treino = h('div', { class: 'barracas' }); ORDEM_TREINO.forEach(id => treino.append(barraca(id, { treino: true })));
+app.append(h('section', { class: 'secao' }, h('h2', null, 'Treino grátis'), h('p', { class: 'secao-sub' }, `Jogos de habilidade, sem aposta. Rendem XP e até ${Prem.TREINO_LIM.porRodada} moedas por rodada (${Prem.TREINO_LIM.porDia} por dia). Ótimos para quando as moedas acabam.`), treino));
+
+const salas = h('div', { class: 'barracas' }); ORDEM_SALAS.forEach(id => salas.append(barraca(id, { sala: true, href: 'salas.html#' + id })));
+app.append(h('section', { class: 'secao' }, h('h2', null, 'Ao vivo'), h('p', { class: 'secao-sub' }, 'Todo mundo na mesma rodada, ao mesmo tempo. O resultado sai igual para todos os jogadores.'), salas));
 
 /* últimas rodadas */
 const ult = h('section', { class: 'secao' });
@@ -94,7 +140,7 @@ function renderUltimas() {
   const lista = S.hist.slice(-6).reverse();
   ult.replaceChildren(h('h2', null, 'Suas últimas rodadas'),
     lista.length ? h('ul', { class: 'ultimas' }, lista.map(r => {
-      const j = JOGOS[r.j], d = r.pg - r.ap, cls = d > 0 ? 'g' : d < 0 ? 'p' : '';
+      const j = JOGOS[r.j], d = r.pg - r.ap - (r.tx || 0), cls = d > 0 ? 'g' : d < 0 ? 'p' : '';
       return h('li', null, h('span', { class: 'e', 'aria-hidden': 'true' }, j ? j.emoji : '🎲'), h('span', { class: 'j' }, j ? j.nome : r.j), h('span', { class: 'v ' + cls }, (d > 0 ? '+' : d < 0 ? '−' : '') + fmt.moedas(Math.abs(d)) + ' moedas'));
     })) : h('p', { class: 'lista-vazia' }, 'Nenhuma rodada ainda. Escolha uma barraca e comece.'));
 }
@@ -107,7 +153,7 @@ app.append(h('section', { class: 'secao' }, h('div', { class: 'convida placa' },
   h('p', null, 'O parque é grátis e abre no navegador. Mande o link para quem gosta de jogo de sorte.'),
   h('div', { class: 'acoes' },
     h('button', { class: 'btn btn--verde', type: 'button', onclick: () => UI.compartilhar({ titulo: A.nomeSite, texto: 'Vem jogar no Parque Sorte Certa! Jogos grátis com moedas de brincadeira.' }) }, h('span', { html: ic('compartilhar') }), 'Compartilhar'),
-    P.instalado() ? null : h('button', { class: 'btn btn--mostarda', type: 'button', onclick: P.instalar }, h('span', { html: ic('baixar') }), 'Instalar no celular')))));
+    P.instalado() || S.perfil.instalou ? null : h('button', { class: 'btn btn--mostarda', type: 'button', onclick: P.instalar }, h('span', { html: ic('baixar') }), 'Instalar no celular')))));
 
 })();
 </script>

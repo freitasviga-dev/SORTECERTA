@@ -109,11 +109,14 @@ function marcar(i, tipo) {
 }
 function abrir(i) {
   if (!rodada || rodada.fim || rodada.abertas.includes(i)) return;
-  if (rodada.tab.has(i)) { marcar(i, 'mina'); Som.tocar('bomba'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480); terminar(0, true); return; }
+  if (rodada.tab.has(i)) { marcar(i, 'mina'); UI.tensao(0); Som.tocar('explosao'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480); if (!autoAtivo) { UI.tremer(palco, 3); UI.clarao('#FF6A4D', 380); } terminar(0, true); return; }
   marcar(i, 'gema'); rodada.abertas.push(i); Som.tocar('gema', rodada.abertas.length); Som.vibrar(14);
   if (rodada.desafio) { S.desafio.abertas = rodada.abertas.slice(); P.salvar(); } else Eco.info(rodada.id, { abertas: rodada.abertas.slice() });
   if (rodada.abertas.length === 25 - rodada.minas) { retirar(); return; }
-  status.textContent = `Gema! A próxima paga ${fmt.mult(mult(rodada.abertas.length + 1))}.`;
+  /* o risco da próxima casa é uma conta real: minas restantes ÷ casas fechadas */
+  const risco = rodada.minas / (25 - rodada.abertas.length);
+  UI.tensao(risco >= 0.5 ? 3 : risco >= 0.3 ? 2 : risco >= 0.15 ? 1 : 0); if (!autoAtivo) UI.flutuar(casas[i], fmt.mult(mult(rodada.abertas.length)), 'ganha');
+  status.textContent = `Gema! A próxima paga ${fmt.mult(mult(rodada.abertas.length + 1))}. Chance de mina nela: ${fmt.pct(risco * 100, risco < 0.1 ? 1 : 0)}.`;
   atualizar();
 }
 function aleatoria() {
@@ -137,7 +140,7 @@ function revelarResto() {
   });
 }
 function terminar(pg, perdeu, m) {
-  rodada.fim = true; rodada.perdeu = !!perdeu;
+  UI.tensao(0); rodada.fim = true; rodada.perdeu = !!perdeu;
   const g = rodada.abertas.length;
   if (rodada.desafio) {
     const premio = perdeu ? 0 : Math.min(TETO, Math.round(pg / 100));

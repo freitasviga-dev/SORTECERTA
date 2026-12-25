@@ -108,7 +108,7 @@ async function revelar() {
   if (ganhoId) celulas.forEach((el, i) => { if (carta.cels[i] === ganhoId) el.classList.add('gan'); else el.classList.add('apaga'); });
   const s = ganhoId ? POR_ID[ganhoId] : null;
   status.textContent = s ? `Três ${s.nome.toLowerCase()}s! ${s.emoji} Você ganhou ${fmt.moedas(res.lucro)} moedas (${fmt.multT(s.mult)}).` : 'Nenhuma trinca nesta cartela. Tente outra!';
-  if (s) { UI.celebrar(res, palco); UI.carimbo(palco, '+' + fmt.moedas(res.lucro), 'ganho', `${s.emoji} ${fmt.multT(s.mult)}`); } else Som.tocar('perda');
+  if (s) { UI.celebrar(res, palco); if (UI.faixaDe(res) > 0 && UI.faixaDe(res) < 3) UI.carimbo(palco, '+' + fmt.moedas(res.lucro), 'ganho', `${s.emoji} ${fmt.multT(s.mult)}`); } else Som.tocar('perda');
   await esperar(500); cv.style.display = 'none'; atualizar();
 }
 function acaoPrincipal() { if (!carta || revelada) comecar(); else revelar(); }

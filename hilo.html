@@ -94,15 +94,17 @@ async function palpitar(lado) {
   if (acertou) {
     rodada.ps.push(p); rodada.hist.push([ant.r, ant.n]); rodada.atual = nova; rodada.naipe = naipe;
     Eco.info(rodada.id, { atual: nova, naipe, ps: rodada.ps.slice(), hist: rodada.hist.slice() });
-  }
+  } else Eco.decidir(rodada.id, 0, { acertos: rodada.ps.length }); /* a derrota fica gravada antes da animação: fechar a página não desfaz */
   trilha.append(minicarta(ant.r, ant.n, true)); trilha.scrollLeft = trilha.scrollWidth;
   mostrarCarta(nova, naipe, true); Som.tocar(acertou ? 'gema' : 'bomba', rodada.ps.length);
   await esperar(520);
   if (!acertou) {
-    rodada.fim = true; rodada.perdeu = true; carta.classList.add('errou'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480);
-    Eco.decidir(rodada.id, 0, { acertos: rodada.ps.length }); const res = Eco.encerrar(rodada.id);
+    UI.tensao(0); rodada.fim = true; rodada.perdeu = true; carta.classList.add('errou'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480); UI.tremer(palco, 2); UI.clarao('#FF4D3D', 320);
+    const res = Eco.encerrar(rodada.id);
     status.textContent = `Saiu ${nomeLongo(nova)}. Não foi dessa vez, a aposta se perdeu.`; UI.carimbo(palco, '−' + fmt.moedas(res.ap), 'perda', `Saiu ${nome(nova)}`); UI.celebrar(res, palco);
   } else {
+    /* a tensão acompanha o que está em jogo (a sequência de acertos), não uma chance maior de errar */
+    UI.tensao(rodada.ps.length >= 8 ? 3 : rodada.ps.length >= 5 ? 2 : rodada.ps.length >= 3 ? 1 : 0);
     Som.vibrar(14); status.textContent = nova === ant.r ? `Carta igual (${nomeLongo(nova)}): conta como acerto!` : `Acertou! Saiu ${nomeLongo(nova)}.`;
   }
   ocupado = false; atualizar();
@@ -116,7 +118,7 @@ function pular() {
 }
 function retirar() {
   if (!rodada || rodada.fim || !rodada.ps.length || ocupado) return;
-  const m = totalAgora(), pg = pagar(rodada.ap, m); rodada.fim = true;
+  UI.tensao(0); const m = totalAgora(), pg = pagar(rodada.ap, m); rodada.fim = true;
   Eco.decidir(rodada.id, pg, { acertos: rodada.ps.length }); const res = Eco.encerrar(rodada.id);
   status.textContent = `Você retirou ${fmt.moedas(pg)} moedas.`; UI.carimbo(palco, '+' + fmt.moedas(res.lucro), res.lucro > 0 ? 'ganho' : 'neutro', `${fmt.mult(m)} · ${rodada.ps.length} ${rodada.ps.length === 1 ? 'acerto' : 'acertos'}`);
   UI.celebrar(res, palco); atualizar();

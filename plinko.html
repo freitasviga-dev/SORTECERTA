@@ -157,7 +157,7 @@ function chegou(b) {
   if (res) {
     status.textContent = res.pg > res.ap ? `Casa ${b.k + 1}: ${fmt.mult(b.mult)}. Você ganhou ${fmt.moedas(res.lucro)} moedas.` : res.pg === res.ap ? `Casa ${b.k + 1}: ${fmt.mult(b.mult)}. A aposta voltou.` : `Casa ${b.k + 1}: ${fmt.mult(b.mult)}. Voltaram ${fmt.moedas(res.pg)} moedas.`;
     if (res.ganhou && (b.mult >= 5 || !autoAtivo)) UI.celebrar(res, tabuleiro); else if (!res.ganhou && !autoAtivo) Som.tocar('perda');
-    if (b.mult >= 10) UI.carimbo(tabuleiro, fmt.mult(b.mult), 'ganho', '+' + fmt.moedas(res.lucro));
+    if (!autoAtivo && res.ganhou) UI.flutuar(el, fmt.mult(b.mult), 'ganha');
   }
   atualizar();
 }

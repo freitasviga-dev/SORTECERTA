@@ -3,19 +3,30 @@
    - Com internet, busca sempre a versão mais nova (assim as mudanças do ajustes.js chegam logo).
    - Sem internet, usa a cópia guardada.
    Se você acrescentar ou trocar arquivos do parque, a VERSAO abaixo muda sozinha quando você sobe o pacote novo. */
-const VERSAO = '1.0.0-5ef0b08122';
+const VERSAO = '2.0.0-0a2d218592';
 const CACHE = 'parque-' + VERSAO;
 const ARQUIVOS = [
   "./",
   "./ajustes.js",
+  "./alvo.html",
+  "./balao.html",
+  "./banqueiro.html",
+  "./bingao.html",
   "./bingo.html",
+  "./cabo.html",
+  "./caracara.html",
+  "./corrida.html",
+  "./diamantes.html",
   "./dice.html",
+  "./duelodados.html",
+  "./entrar.html",
   "./foguete.html",
   "./fonte-bitter-700.woff",
   "./fonte-bitter-900.woff",
   "./fonte-fira-400.woff",
   "./fonte-fira-500.woff",
   "./fonte-fira-700.woff",
+  "./fruteira.html",
   "./goal.html",
   "./hilo.html",
   "./hotline.html",
@@ -24,16 +35,34 @@ const ARQUIVOS = [
   "./icone-apple.png",
   "./icone-maskable-512.png",
   "./index.html",
+  "./joquempo.html",
   "./manifest.webmanifest",
+  "./memoria.html",
   "./mines.html",
+  "./mira.html",
+  "./moeda.html",
+  "./oeste.html",
+  "./painel.html",
   "./parque.css",
   "./parque.js",
   "./perfil.html",
+  "./placar.html",
   "./plinko.html",
+  "./ponto.html",
+  "./portas.html",
   "./premios.html",
   "./raspadinha.html",
+  "./reflexo.html",
   "./regras.html",
-  "./roleta.html"
+  "./roda.html",
+  "./roleta.html",
+  "./salas.html",
+  "./sequencia.html",
+  "./tabuleiro.html",
+  "./torre.html",
+  "./vfoguete.html",
+  "./vinte.html",
+  "./vroleta.html"
 ];
 
 self.addEventListener('install', ev => {

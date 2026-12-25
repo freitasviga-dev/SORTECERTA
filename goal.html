@@ -96,11 +96,14 @@ function comecar() {
 function escolher(c, l) {
   if (!rodada || rodada.fim || c !== rodada.escolhas.length) return;
   const n = nv();
-  if (rodada.bombas[c] === l) { rodada.perdeu = true; revelar(c, l); Som.tocar('bomba'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480); terminar(0, true); return; }
+  if (rodada.bombas[c] === l) { rodada.perdeu = true; revelar(c, l); UI.tensao(0); Som.tocar('bomba'); Som.vibrar([90, 40, 140]); palco.classList.add('treme'); setTimeout(() => palco.classList.remove('treme'), 480); UI.tremer(palco, 2); UI.clarao('#FF4D3D', 340); terminar(0, true); return; }
   rodada.escolhas.push(l); marcarPasso(c, l); Eco.info(rodada.id, { escolhas: rodada.escolhas.slice() });
   Som.tocar('gema', rodada.escolhas.length); Som.vibrar(14);
   if (rodada.escolhas.length === n.c) { retirar(true); return; }
-  status.textContent = `Passou! A próxima coluna paga ${fmt.mult(mult(rodada.escolhas.length + 1))}.`;
+  /* a chance de cartão em cada coluna é sempre 1 em l; a tensão acompanha o quanto já está em jogo, não uma chance maior */
+  const f = rodada.escolhas.length / n.c; UI.tensao(f >= 0.85 ? 3 : f >= 0.65 ? 2 : f >= 0.4 ? 1 : 0);
+  const cel = campo.children[c] && campo.children[c].children[l + 1]; if (cel) UI.flutuar(cel, fmt.mult(mult(rodada.escolhas.length)), 'ganha');
+  status.textContent = `Passou! A próxima coluna paga ${fmt.mult(mult(rodada.escolhas.length + 1))}. Chance de cartão nela: ${fmt.pct(100 / n.l, 0)}.`;
   destacar(); atualizar();
 }
 function aleatoria() { if (!rodada || rodada.fim) return; const c = rodada.escolhas.length; escolher(c, P.randInt(nv().l)); }
@@ -117,7 +120,7 @@ function revelar(pegouCol, pegouLinha) {
   if (pegouCol != null) campo.children[pegouCol].children[pegouLinha + 1].classList.add('pegou');
 }
 function terminar(pg, perdeu, m, gol) {
-  rodada.fim = true; const g = rodada.escolhas.length;
+  UI.tensao(0); rodada.fim = true; const g = rodada.escolhas.length;
   Eco.decidir(rodada.id, pg, { passos: g });
   const res = Eco.encerrar(rodada.id);
   if (!perdeu) revelar(null);
